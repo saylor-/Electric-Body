@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Electric Body — Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
 <style>
 :root {
   --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e2a; --bg4: #202535;
@@ -674,6 +675,17 @@ const TRAINERS = ['Heather Benes', 'Amy Bailey', 'Lisa Wuthrich', 'Katie'];
 const TRAINER_INITIALS = { 'Heather Benes': 'HB', 'Amy Bailey': 'AB', 'Lisa Wuthrich': 'LW', 'Katie': 'KT' };
 const STORAGE_KEY = 'eb_admin_v5';
 
+// ===================================================
+// SUPABASE CONFIG
+// Get these from: Supabase dashboard → Settings → API
+// ===================================================
+const SUPABASE_URL  = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON = 'YOUR_SUPABASE_ANON_KEY';
+// ===================================================
+const _sb = (window.supabase && !SUPABASE_URL.startsWith('YOUR_'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
+  : null;
+
 let clients = [];
 let currentWeekOffset = 0;
 let loggingClientId = null;
@@ -684,11 +696,42 @@ let _detailClientId = null;
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 
 // ===== DATA =====
-function loadClients() {
+async function loadClients() {
+  if (_sb) {
+    try {
+      const [{data:cData,error:cErr}, {data:sData}, {data:pData}] = await Promise.all([
+        _sb.from('clients').select('*').order('last_name'),
+        _sb.from('sessions').select('*'),
+        _sb.from('packages').select('*').order('date', {ascending:false}),
+      ]);
+      if (cErr) throw cErr;
+      const sessMap = {}, pkgMap = {};
+      (sData||[]).forEach(s => { if(!sessMap[s.client_id]) sessMap[s.client_id]=[]; sessMap[s.client_id].push(s); });
+      (pData||[]).forEach(p => { if(!pkgMap[p.client_id]) pkgMap[p.client_id]=[]; pkgMap[p.client_id].push(p); });
+      clients = (cData||[]).map(c => ({
+        ...c,
+        recurring_time: c.recurring_time ? c.recurring_time.slice(0,5) : null,
+        sessions: sessMap[c.id] || [],
+        packages: pkgMap[c.id] || [],
+      }));
+      setDbStatus(true);
+      return;
+    } catch(e) {
+      console.error('Supabase error:', e);
+      showToast('Could not reach database — using demo data', 'warning');
+    }
+  }
   try { const r = localStorage.getItem(STORAGE_KEY); if (r) { clients = JSON.parse(r); return; } } catch(e) {}
   seed();
 }
-function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clients)); } catch(e) {} }
+function persist() { if (_sb) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clients)); } catch(e) {} }
+function setDbStatus(live) {
+  const dot = document.querySelector('.db-dot');
+  const lbl = document.querySelector('.db-status span:last-child');
+  if (!dot || !lbl) return;
+  if (live) { dot.style.background='var(--good)'; lbl.textContent='Live'; }
+  else       { dot.style.background='var(--warn)'; lbl.textContent='Demo'; }
+}
 
 function seed() {
   const today = new Date();
@@ -728,21 +771,76 @@ function seed() {
   persist();
 }
 
-async function dbAddClient(data) { const c={id:uid(),...data,sessions:[]}; clients.push(c); persist(); return c; }
-async function dbUpdateClient(id,data) { const c=clients.find(x=>x.id===id); if(c) Object.assign(c,data); persist(); }
-async function dbDeleteClient(id) { clients=clients.filter(x=>x.id!==id); persist(); }
-async function dbAddSession(data) { const s={id:uid(),...data}; const c=clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(s); persist(); return s; }
-async function dbDeleteSession(sessionId) { clients.forEach(c=>{c.sessions=c.sessions.filter(s=>s.id!==sessionId);}); persist(); }
+async function dbAddClient(data) {
+  if (_sb) {
+    const ins = { first_name:data.first_name, last_name:data.last_name, email:data.email||null, phone:data.phone||null,
+      pkg_type:data.pkg_type, total_sessions:data.total_sessions, start_date:data.start_date||null,
+      vest_size:data.vest_size||null, bottom_size:data.bottom_size||null,
+      recurring_days:data.recurring_days||null, recurring_time:data.recurring_time||null,
+      recurring_trainer:data.recurring_trainer||null, notes:data.notes||null };
+    const {data:row,error} = await _sb.from('clients').insert(ins).select().single();
+    if (error) { showToast('Error saving client: '+error.message,'error'); throw error; }
+    const c = {...row, recurring_time:row.recurring_time?.slice(0,5)||null, sessions:[], packages:[]};
+    clients.push(c); return c;
+  }
+  const c = {id:uid(),...data,sessions:[],packages:[]}; clients.push(c); persist(); return c;
+}
+async function dbUpdateClient(id,data) {
+  if (_sb) {
+    const upd = { first_name:data.first_name, last_name:data.last_name, email:data.email||null, phone:data.phone||null,
+      pkg_type:data.pkg_type, total_sessions:data.total_sessions, start_date:data.start_date||null,
+      vest_size:data.vest_size||null, bottom_size:data.bottom_size||null,
+      recurring_days:data.recurring_days||null, recurring_time:data.recurring_time||null,
+      recurring_trainer:data.recurring_trainer||null, notes:data.notes||null };
+    const {error} = await _sb.from('clients').update(upd).eq('id',id);
+    if (error) { showToast('Error updating client: '+error.message,'error'); throw error; }
+    const c = clients.find(x=>x.id===id); if(c) Object.assign(c,data); return;
+  }
+  const c = clients.find(x=>x.id===id); if(c) Object.assign(c,data); persist();
+}
+async function dbDeleteClient(id) {
+  if (_sb) {
+    const {error} = await _sb.from('clients').delete().eq('id',id);
+    if (error) { showToast('Error deleting client: '+error.message,'error'); throw error; }
+    clients = clients.filter(x=>x.id!==id); return;
+  }
+  clients = clients.filter(x=>x.id!==id); persist();
+}
+async function dbAddSession(data) {
+  if (_sb) {
+    const ins = { client_id:data.client_id, date:data.date, trainer:data.trainer, notes:data.notes||null };
+    const {data:row,error} = await _sb.from('sessions').insert(ins).select().single();
+    if (error) { showToast('Error logging session: '+error.message,'error'); throw error; }
+    const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(row); return row;
+  }
+  const s = {id:uid(),...data}; const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(s); persist(); return s;
+}
+async function dbDeleteSession(sessionId) {
+  if (_sb) {
+    const {error} = await _sb.from('sessions').delete().eq('id',sessionId);
+    if (error) { showToast('Error removing session: '+error.message,'error'); throw error; }
+    clients.forEach(c=>{c.sessions=c.sessions.filter(s=>s.id!==sessionId);}); return;
+  }
+  clients.forEach(c=>{c.sessions=c.sessions.filter(s=>s.id!==sessionId);}); persist();
+}
 async function dbAddPackage(clientId, data) {
   const c = clients.find(x=>x.id===clientId); if(!c) return;
   if (!c.packages) c.packages = [];
-  // move sessions to history before resetting
+  if (_sb) {
+    const ins = { client_id:clientId, date:data.date, pkg_type:data.pkg_type, total_sessions:data.total_sessions, notes:data.notes||null };
+    const {data:pkg,error:pkgErr} = await _sb.from('packages').insert(ins).select().single();
+    if (pkgErr) { showToast('Error saving package: '+pkgErr.message,'error'); throw pkgErr; }
+    const {error:cErr} = await _sb.from('clients').update({pkg_type:data.pkg_type,total_sessions:data.total_sessions}).eq('id',clientId);
+    if (cErr) { showToast('Error updating client package: '+cErr.message,'error'); throw cErr; }
+    // clear sessions in Supabase for fresh count
+    await _sb.from('sessions').delete().eq('client_id',clientId);
+    c.packages.unshift(pkg);
+    c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions; c.sessions = [];
+    return pkg;
+  }
   const pkg = { id:uid(), date:data.date, pkg_type:data.pkg_type, total_sessions:data.total_sessions, notes:data.notes||null };
-  c.packages.unshift(pkg); // newest first
-  // update active package totals and reset sessions for new package
-  c.pkg_type = data.pkg_type;
-  c.total_sessions = data.total_sessions;
-  c.sessions = [];
+  c.packages.unshift(pkg);
+  c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions; c.sessions = [];
   persist(); return pkg;
 }
 
@@ -1295,8 +1393,8 @@ let toastTimer;
 function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);}
 
 // ===== INIT =====
-loadClients();
-render();
+async function init() { await loadClients(); render(); }
+init();
 </script>
 </body>
 </html>
