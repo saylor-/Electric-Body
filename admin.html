@@ -19,6 +19,19 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; margin: 0; min-height: 100vh; font-size: 14px; }
 
+/* AUTH SCREEN */
+.auth-screen { display:none; position:fixed; inset:0; background:var(--bg); z-index:200; align-items:center; justify-content:center; }
+.auth-screen.show { display:flex; }
+.auth-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:40px 36px; width:100%; max-width:380px; }
+.auth-logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px; color:var(--fg); display:flex; align-items:center; gap:8px; margin-bottom:28px; }
+.auth-title { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; margin-bottom:6px; }
+.auth-sub { font-size:13px; color:var(--fg2); margin-bottom:28px; }
+.auth-error { background:var(--danger-bg); border:1px solid rgba(255,79,106,0.3); color:var(--danger); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px; display:none; }
+.auth-error.show { display:block; }
+.btn-signin { width:100%; background:var(--accent); color:#fff; border:none; border-radius:9px; padding:12px; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; cursor:pointer; margin-top:8px; transition:opacity 0.15s; }
+.btn-signin:hover { opacity:0.88; }
+.btn-signin:disabled { opacity:0.5; cursor:default; }
+
 /* NAV */
 .topnav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; position: sticky; top: 0; z-index: 50; }
 .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--fg); display: flex; align-items: center; gap: 7px; }
@@ -91,8 +104,8 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 
 /* CLIENT TABLE */
 .client-table { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-.table-head { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 110px; padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); gap: 12px; }
-.client-row { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 110px; padding: 13px 20px; border-bottom: 1px solid var(--border); gap: 12px; align-items: center; transition: background 0.1s; border-left: 3px solid transparent; }
+.table-head { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 140px; padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); gap: 12px; }
+.client-row { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 140px; padding: 13px 20px; border-bottom: 1px solid var(--border); gap: 12px; align-items: center; transition: background 0.1s; border-left: 3px solid transparent; }
 .client-row:last-child { border-bottom: none; }
 .client-row:hover { background: var(--bg3); }
 .client-row.expired { border-left-color: var(--danger); }
@@ -114,7 +127,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .status-active { background: var(--good-bg); color: var(--good); }
 .status-low { background: var(--warn-bg); color: var(--warn); }
 .status-expired { background: var(--danger-bg); color: var(--danger); }
-.row-actions { display: flex; gap: 6px; align-items: center; }
+.row-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: nowrap; }
 .btn-sm { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg); font-size: 12px; font-weight: 500; padding: 5px 10px; cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif; white-space: nowrap; }
 .btn-sm:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-sm:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -313,6 +326,22 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 </style>
 </head>
 <body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo"><span style="color:#00e5ff">⚡</span> Electric Body</div>
+    <div class="auth-title">Admin Sign In</div>
+    <div class="auth-sub">Sign in to manage clients and sessions.</div>
+    <div class="auth-error" id="loginError"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="form-group" style="margin-top:12px"><label class="form-label">Password</label><input class="form-input" id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()"></div>
+    <button class="btn-signin" id="loginBtn" onclick="doSignIn()">Sign In</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
 
 <nav class="topnav">
   <div class="brand"><span style="color:#00e5ff">⚡</span> Electric Body <span class="brand-sep">/ Admin</span></div>
@@ -668,6 +697,8 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
   </div>
 </div>
 
+</div><!-- /mainApp -->
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -679,8 +710,8 @@ const STORAGE_KEY = 'eb_admin_v5';
 // SUPABASE CONFIG
 // Get these from: Supabase dashboard → Settings → API
 // ===================================================
-const SUPABASE_URL  = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL  = 'https://efhzqmvxzmbwkozftkez.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_6a4KJGGkdXuDlzaTZ2vqdw_up-TYFfm';
 // ===================================================
 const _sb = (window.supabase && !SUPABASE_URL.startsWith('YOUR_'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
@@ -844,7 +875,30 @@ async function dbAddPackage(clientId, data) {
   persist(); return pkg;
 }
 
-function signOut() { showToast('Sign out will work once auth is connected.', 'warning'); }
+async function doSignIn() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pwd   = document.getElementById('loginPassword').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginError');
+  if (!email || !pwd) { err.textContent='Please enter your email and password.'; err.classList.add('show'); return; }
+  btn.textContent='Signing in…'; btn.disabled=true; err.classList.remove('show');
+  const { error } = await _sb.auth.signInWithPassword({ email, password: pwd });
+  if (error) {
+    err.textContent = error.message; err.classList.add('show');
+    btn.textContent='Sign In'; btn.disabled=false; return;
+  }
+  document.getElementById('authScreen').classList.remove('show');
+  document.getElementById('mainApp').style.display='';
+  await loadClients(); render();
+}
+
+async function signOut() {
+  if (_sb) { await _sb.auth.signOut(); }
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').classList.add('show');
+  document.getElementById('loginPassword').value='';
+  clients=[];
+}
 
 // ===== HELPERS =====
 function remaining(c) { return Math.max(0, c.total_sessions - c.sessions.length); }
@@ -1393,7 +1447,28 @@ let toastTimer;
 function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);}
 
 // ===== INIT =====
-async function init() { await loadClients(); render(); }
+async function init() {
+  if (_sb) {
+    // Listen for auth state changes (handles token refresh too)
+    _sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        document.getElementById('mainApp').style.display='none';
+        document.getElementById('authScreen').classList.add('show');
+        clients=[];
+      }
+    });
+    const { data: { session } } = await _sb.auth.getSession();
+    if (!session) {
+      document.getElementById('authScreen').classList.add('show');
+      return;
+    }
+  } else {
+    // Demo mode: skip auth, show app directly
+  }
+  document.getElementById('mainApp').style.display='';
+  await loadClients();
+  render();
+}
 init();
 </script>
 </body>

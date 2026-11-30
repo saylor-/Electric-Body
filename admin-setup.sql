@@ -58,36 +58,21 @@ alter table clients  enable row level security;
 alter table sessions enable row level security;
 alter table packages enable row level security;
 
--- TEMPORARY — open to anon while auth is not set up
-create policy "Setup mode — anon and authenticated can manage clients"
-  on clients for all
-  to anon, authenticated
-  using (true)
-  with check (true);
+-- Auth is now wired up — authenticated users only
+create policy "Authenticated users can manage clients"
+  on clients for all to authenticated using (true) with check (true);
 
-create policy "Setup mode — anon and authenticated can manage sessions"
-  on sessions for all
-  to anon, authenticated
-  using (true)
-  with check (true);
+create policy "Authenticated users can manage sessions"
+  on sessions for all to authenticated using (true) with check (true);
 
-create policy "Setup mode — anon and authenticated can manage packages"
-  on packages for all
-  to anon, authenticated
-  using (true)
-  with check (true);
+create policy "Authenticated users can manage packages"
+  on packages for all to authenticated using (true) with check (true);
 
 -- ============================================================
--- ONCE AUTH IS WIRED UP — replace the policies above with:
--- ============================================================
+-- If you previously ran the "Setup mode" anon policies, drop
+-- them first:
+--
 -- drop policy "Setup mode — anon and authenticated can manage clients" on clients;
 -- drop policy "Setup mode — anon and authenticated can manage sessions" on sessions;
 -- drop policy "Setup mode — anon and authenticated can manage packages" on packages;
---
--- create policy "Authenticated users can manage clients"
---   on clients for all to authenticated using (true) with check (true);
--- create policy "Authenticated users can manage sessions"
---   on sessions for all to authenticated using (true) with check (true);
--- create policy "Authenticated users can manage packages"
---   on packages for all to authenticated using (true) with check (true);
 -- ============================================================
