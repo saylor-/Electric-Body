@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric Body — Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e2a; --bg4: #202535;
+  --border: #252a38; --fg: #e8eaf2; --fg2: #8a90a8; --fg3: #5a6080;
+  --accent: #5b8cff; --accent2: #00e5ff;
+  --good: #22d680; --warn: #f5a623; --danger: #ff4f6a;
+  --danger-bg: rgba(255,79,106,0.12); --warn-bg: rgba(245,166,35,0.12);
+  --good-bg: rgba(34,214,128,0.1); --accent-bg: rgba(91,140,255,0.12);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; margin: 0; min-height: 100vh; font-size: 14px; }
+
+/* NAV */
+.topnav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; position: sticky; top: 0; z-index: 50; }
+.brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--fg); display: flex; align-items: center; gap: 7px; }
+.brand-sep { color: var(--fg3); font-weight: 400; font-size: 12px; }
+.tab-nav { display: flex; gap: 2px; margin-left: 12px; }
+.tab-btn { background: none; border: none; border-radius: 7px; padding: 6px 14px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; color: var(--fg2); cursor: pointer; transition: all 0.15s; }
+.tab-btn:hover { background: var(--bg3); color: var(--fg); }
+.tab-btn.active { background: var(--bg3); color: var(--fg); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.alert-pill { background: var(--danger-bg); color: var(--danger); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; display: none; }
+.alert-pill.show { display: block; }
+.db-status { font-size: 11px; color: var(--fg3); display: flex; align-items: center; gap: 5px; }
+.db-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex-shrink: 0; }
+.btn-logout { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg2); font-size: 12px; font-weight: 500; padding: 5px 12px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+.btn-logout:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+
+/* PANELS */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.page-wrap { padding: 28px 24px; max-width: 1120px; margin: 0 auto; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.stat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg2); margin-bottom: 8px; }
+.stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat-value.danger { color: var(--danger); }
+.stat-value.warn { color: var(--warn); }
+.stat-value.good { color: var(--good); }
+.stat-value.accent { color: var(--accent); }
+
+/* WEEKLY */
+.week-nav { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.week-label { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; flex: 1; text-align: center; }
+.week-nav-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg2); font-size: 16px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+.week-nav-btn:hover { background: var(--bg4); color: var(--fg); }
+.week-nav-btn:disabled { opacity: 0.3; cursor: default; }
+.recap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.recap-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.recap-card-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); margin-bottom: 14px; }
+.trainer-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.trainer-row:last-child { border-bottom: none; }
+.trainer-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.trainer-name { font-weight: 500; font-size: 13px; }
+.trainer-count { margin-left: auto; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--accent); }
+.session-day-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.session-day-row:last-child { border-bottom: none; }
+.session-day-date { color: var(--fg2); font-size: 11px; min-width: 72px; padding-top: 2px; }
+.session-day-info { flex: 1; }
+.session-day-client { font-weight: 500; }
+.session-day-trainer { color: var(--accent); font-size: 11px; margin-top: 1px; }
+.session-day-meta { color: var(--fg2); font-size: 11px; margin-top: 1px; }
+.empty-recap { color: var(--fg3); font-size: 13px; text-align: center; padding: 24px 0; }
+
+/* ALERT BANNER */
+.alert-banner { background: var(--danger-bg); border: 1px solid rgba(255,79,106,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 20px; display: none; align-items: center; gap: 10px; font-size: 13px; color: var(--danger); }
+.alert-banner.show { display: flex; }
+
+/* TOOLBAR */
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; margin-right: auto; }
+.search-input { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; color: var(--fg); font-family: 'Inter', sans-serif; font-size: 13px; width: 200px; outline: none; transition: border-color 0.15s; }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--fg2); }
+.filter-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 13px; color: var(--fg2); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover, .filter-btn.active { background: var(--bg3); color: var(--fg); border-color: var(--accent); }
+.filter-btn.danger-filter.active { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.btn-add { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+.btn-add:hover { opacity: 0.85; }
+
+/* CLIENT TABLE */
+.client-table { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.table-head { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 110px; padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); gap: 12px; }
+.client-row { display: grid; grid-template-columns: 2fr 1fr 1.1fr 1.4fr 110px; padding: 13px 20px; border-bottom: 1px solid var(--border); gap: 12px; align-items: center; transition: background 0.1s; border-left: 3px solid transparent; }
+.client-row:last-child { border-bottom: none; }
+.client-row:hover { background: var(--bg3); }
+.client-row.expired { border-left-color: var(--danger); }
+.client-row.low { border-left-color: var(--warn); }
+.client-name-link { font-weight: 600; font-size: 13px; color: var(--fg); cursor: pointer; transition: color 0.15s; display: inline-block; }
+.client-name-link:hover { color: var(--accent); }
+.client-meta { font-size: 11px; color: var(--fg2); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pkg-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.pkg-private { background: var(--accent-bg); color: var(--accent); }
+.pkg-semi { background: rgba(0,229,255,0.1); color: var(--accent2); }
+.session-count { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.session-total { color: var(--fg2); font-size: 11px; }
+.progress-wrap { margin-top: 5px; height: 4px; background: var(--bg3); border-radius: 3px; overflow: hidden; max-width: 100px; }
+.progress-bar { height: 100%; border-radius: 3px; }
+.progress-bar.good { background: var(--good); }
+.progress-bar.warn { background: var(--warn); }
+.progress-bar.danger { background: var(--danger); }
+.status-chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.status-active { background: var(--good-bg); color: var(--good); }
+.status-low { background: var(--warn-bg); color: var(--warn); }
+.status-expired { background: var(--danger-bg); color: var(--danger); }
+.row-actions { display: flex; gap: 6px; align-items: center; }
+.btn-sm { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg); font-size: 12px; font-weight: 500; padding: 5px 10px; cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif; white-space: nowrap; }
+.btn-sm:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-sm:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-icon { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg2); font-size: 13px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+.btn-icon:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--fg2); display: none; }
+.empty-state.show { display: block; }
+
+/* ===== CLIENT DETAIL VIEW ===== */
+#clientDetail { display: none; }
+#clientDetail.show { display: block; }
+#clientListView.hidden { display: none; }
+
+.detail-breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--fg2); margin-bottom: 22px;
+}
+.breadcrumb-link { color: var(--fg2); cursor: pointer; transition: color 0.15s; }
+.breadcrumb-link:hover { color: var(--accent); }
+.breadcrumb-sep { color: var(--fg3); }
+.breadcrumb-current { color: var(--fg); font-weight: 500; }
+
+.detail-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 24px; gap: 16px; flex-wrap: wrap;
+}
+.detail-avatar {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: var(--accent-bg); color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.detail-title-block { flex: 1; min-width: 0; }
+.detail-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; }
+.detail-since { font-size: 12px; color: var(--fg2); margin-top: 4px; }
+.detail-header-left { display: flex; align-items: center; gap: 16px; }
+.detail-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.detail-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.detail-card-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); margin-bottom: 14px; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.info-item {}
+.info-label { font-size: 11px; color: var(--fg3); margin-bottom: 3px; }
+.info-value { font-size: 13px; font-weight: 500; }
+.info-value.empty { color: var(--fg3); font-style: italic; font-weight: 400; }
+
+.size-boxes { display: flex; gap: 12px; }
+.size-box {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; text-align: center;
+}
+.size-box-label { font-size: 11px; color: var(--fg2); margin-bottom: 6px; }
+.size-box-value { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: var(--accent); }
+.size-box-value.empty { color: var(--fg3); font-size: 14px; font-weight: 400; }
+
+.pkg-progress-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.pkg-progress-row { display: flex; align-items: center; gap: 16px; }
+.pkg-big-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; font-variant-numeric: tabular-nums; line-height: 1; }
+.pkg-big-num.danger { color: var(--danger); }
+.pkg-big-num.warn { color: var(--warn); }
+.pkg-big-num.good { color: var(--good); }
+.pkg-big-label { font-size: 12px; color: var(--fg2); margin-top: 2px; }
+.pkg-progress-bar-wrap { flex: 1; }
+.pkg-progress-track { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.pkg-progress-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+.pkg-progress-fill.good { background: var(--good); }
+.pkg-progress-fill.warn { background: var(--warn); }
+.pkg-progress-fill.danger { background: var(--danger); }
+.pkg-progress-meta { font-size: 12px; color: var(--fg2); display: flex; justify-content: space-between; }
+
+.notes-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.notes-text { font-size: 13px; line-height: 1.65; color: var(--fg); }
+.notes-empty { font-size: 13px; color: var(--fg3); font-style: italic; }
+
+/* PACKAGE HISTORY */
+.pkg-history-section { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+.pkg-history-entry { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-bottom: 1px solid var(--border); }
+.pkg-history-entry:last-child { border-bottom: none; }
+.pkg-history-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-bg); color: var(--accent); font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pkg-history-icon.current { background: var(--good-bg); color: var(--good); }
+.pkg-history-info { flex: 1; }
+.pkg-history-label { font-weight: 600; font-size: 13px; }
+.pkg-history-meta { font-size: 12px; color: var(--fg2); margin-top: 2px; }
+.pkg-history-current { font-size: 11px; font-weight: 600; color: var(--good); background: var(--good-bg); padding: 2px 8px; border-radius: 20px; }
+
+/* SESSION HISTORY INLINE */
+.history-section { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.history-section-header { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); gap: 10px; }
+.history-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); }
+.history-count { background: var(--bg3); color: var(--fg2); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.history-log-btn { margin-left: auto; }
+.session-entry { display: flex; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.session-entry:last-child { border-bottom: none; }
+.session-num { background: var(--accent-bg); color: var(--accent); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 11px; min-width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.session-entry-info { flex: 1; min-width: 0; }
+.session-entry-date { font-weight: 600; font-size: 13px; }
+.session-entry-trainer { font-size: 12px; color: var(--accent); margin-top: 2px; }
+.session-entry-notes { font-size: 12px; color: var(--fg2); margin-top: 4px; line-height: 1.5; }
+.session-entry-delete { background: none; border: none; color: var(--fg3); cursor: pointer; font-size: 14px; padding: 4px; transition: color 0.15s; flex-shrink: 0; }
+.session-entry-delete:hover { color: var(--danger); }
+.empty-sessions-inline { text-align: center; padding: 40px 20px; color: var(--fg3); font-size: 13px; }
+
+/* MODALS */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 26px; width: 100%; max-width: 500px; transform: translateY(12px); transition: transform 0.2s; max-height: 90vh; overflow-y: auto; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg2); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--fg); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s; appearance: none; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.form-divider { border: none; border-top: 1px solid var(--border); margin: 18px 0 14px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+.btn-cancel { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg2); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 16px; cursor: pointer; }
+.btn-submit { background: var(--accent); border: none; border-radius: 8px; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 18px; cursor: pointer; transition: opacity 0.15s; }
+.btn-submit:hover:not(:disabled) { opacity: 0.85; }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger { background: var(--danger); border: none; border-radius: 8px; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.5); transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 300; max-width: 300px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 3px solid var(--good); }
+.toast.warning { border-left: 3px solid var(--warn); }
+.toast.error { border-left: 3px solid var(--danger); }
+
+/* CALENDAR */
+.btn-gcal { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; font-family: 'Inter', sans-serif; color: var(--fg2); transition: all 0.15s; white-space: nowrap; }
+.btn-gcal:hover { border-color: var(--accent); color: var(--accent); }
+.btn-gcal.connected { border-color: var(--good); color: var(--good); background: var(--good-bg); }
+.cal-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.cal-week-nav-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
+.cal-day { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; min-height: 110px; padding: 10px 12px; cursor: pointer; transition: all 0.12s; }
+.cal-day:hover { background: var(--bg3); }
+.cal-day.today { border-color: var(--accent); }
+.cal-day.selected { background: var(--bg3); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(0,229,255,0.1); }
+.cal-day-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg3); margin-bottom: 4px; }
+.cal-day-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: var(--fg); margin-bottom: 8px; }
+.cal-day-num.is-today { background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.cal-chip { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.6; }
+.cal-chip.logged { background: var(--accent-bg); color: var(--accent); }
+.cal-chip.recurring { background: rgba(0,229,255,0.07); color: var(--accent2); }
+.cal-chip.more { background: var(--bg4); color: var(--fg3); font-size: 9px; }
+.day-detail-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.day-detail-hdr { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.day-detail-date-txt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; }
+.day-count-pill { background: var(--bg3); color: var(--fg2); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.day-entry { display: flex; align-items: flex-start; gap: 12px; padding: 13px 20px; border-bottom: 1px solid var(--border); }
+.day-entry:last-child { border-bottom: none; }
+.day-entry-time { font-size: 12px; color: var(--fg2); min-width: 54px; padding-top: 2px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.day-entry-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.day-entry-dot.logged { background: var(--accent); }
+.day-entry-dot.recurring { background: transparent; border: 2px solid var(--accent2); }
+.day-entry-info { flex: 1; min-width: 0; }
+.day-entry-name { font-weight: 600; font-size: 13px; cursor: pointer; display: inline; }
+.day-entry-name:hover { color: var(--accent); }
+.day-entry-trainer { font-size: 11px; color: var(--accent); margin-top: 2px; }
+.day-entry-note { font-size: 11px; color: var(--fg2); margin-top: 2px; line-height: 1.5; }
+.day-entry-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; flex-shrink: 0; }
+.day-entry-badge.logged { background: var(--accent-bg); color: var(--accent); }
+.day-entry-badge.recurring { background: rgba(0,229,255,0.1); color: var(--accent2); }
+.day-entry-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.day-empty { text-align: center; padding: 32px 20px; color: var(--fg3); font-size: 13px; }
+.day-toggle-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.day-toggle { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--fg2); font-size: 12px; font-weight: 600; padding: 5px 11px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.12s; }
+.day-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.day-toggle.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.recurring-schedule-info { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.recurring-day-chip { background: rgba(0,229,255,0.1); color: var(--accent2); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.gcal-banner { background: rgba(91,140,255,0.08); border: 1px solid rgba(91,140,255,0.2); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+.gcal-banner-text { flex: 1; font-size: 13px; color: var(--fg2); line-height: 1.5; }
+.gcal-banner-text strong { color: var(--fg); display: block; margin-bottom: 2px; }
+
+@media (max-width: 750px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .recap-grid, .detail-grid { grid-template-columns: 1fr; }
+  .table-head { display: none; }
+  .client-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
+  .search-input { width: 100%; }
+  .form-row, .form-row-3 { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; }
+  .topnav { padding: 0 16px; }
+  .tab-nav { display: none; }
+  .pkg-progress-row { flex-wrap: wrap; }
+  .cal-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day { min-height: 70px; padding: 6px 7px; }
+  .cal-chip { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span style="color:#00e5ff">⚡</span> Electric Body <span class="brand-sep">/ Admin</span></div>
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview')">Overview</button>
+    <button class="tab-btn" id="tab-clients" onclick="switchTab('clients')">Clients</button>
+    <button class="tab-btn" id="tab-calendar" onclick="switchTab('calendar')">Calendar</button>
+  </div>
+  <div class="nav-right">
+    <span class="alert-pill" id="alertPill">⚠ Needs attention</span>
+    <span class="db-status"><span class="db-dot"></span><span>Demo</span></span>
+    <button class="btn-logout" onclick="signOut()">Sign out</button>
+  </div>
+</nav>
+
+<!-- OVERVIEW TAB -->
+<div class="tab-panel active" id="panel-overview">
+<div class="page-wrap">
+  <div class="stats-row" id="statsRow"></div>
+  <div class="week-nav">
+    <button class="week-nav-btn" id="weekPrev" onclick="changeWeek(-1)">‹</button>
+    <span class="week-label" id="weekLabel"></span>
+    <button class="week-nav-btn" id="weekNext" onclick="changeWeek(1)">›</button>
+  </div>
+  <div class="recap-grid">
+    <div class="recap-card"><div class="recap-card-title">Sessions by Trainer</div><div id="trainerBreakdown"></div></div>
+    <div class="recap-card"><div class="recap-card-title">Sessions This Week</div><div id="weekSessionsList"></div></div>
+  </div>
+  <div class="recap-grid">
+    <div class="recap-card"><div class="recap-card-title">Clients Trained</div><div id="weekClients"></div></div>
+    <div class="recap-card"><div class="recap-card-title">Packages Needing Attention</div><div id="attentionList"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- CLIENTS TAB -->
+<div class="tab-panel" id="panel-clients">
+<div class="page-wrap">
+
+  <!-- LIST VIEW -->
+  <div id="clientListView">
+    <div class="alert-banner" id="alertBanner"><span>⚠️</span><span id="alertText"></span></div>
+    <div class="toolbar">
+      <span class="toolbar-title">All Clients</span>
+      <input class="search-input" type="text" placeholder="Search…" id="searchInput" oninput="renderClients()">
+      <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All</button>
+      <button class="filter-btn danger-filter" id="filterExpired" onclick="setFilter('expired')">Out of sessions</button>
+      <button class="filter-btn" id="filterLow" onclick="setFilter('low')">Running low</button>
+      <button class="btn-add" onclick="openAddModal()">+ Add Client</button>
+    </div>
+    <div class="client-table">
+      <div class="table-head"><span>Client</span><span>Package</span><span>Remaining</span><span>Status</span><span>Actions</span></div>
+      <div id="clientList"></div>
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:32px;margin-bottom:10px">👤</div>
+        <div style="font-weight:600;font-size:14px;margin-bottom:4px">No clients found</div>
+        <div style="font-size:12px">Add a client or change the filter.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="clientDetail">
+    <div class="detail-breadcrumb">
+      <span class="breadcrumb-link" onclick="closeDetail()">Clients</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-current" id="detailBreadcrumb"></span>
+    </div>
+
+    <div class="detail-header">
+      <div class="detail-header-left">
+        <div class="detail-avatar" id="detailAvatar"></div>
+        <div class="detail-title-block">
+          <div class="detail-name" id="detailName"></div>
+          <div class="detail-since" id="detailSince"></div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-sm" id="detailLogBtn" onclick="openLogModalFromDetail()">+ Log Session</button>
+        <button class="btn-sm" onclick="openEditModalFromDetail()" style="color:var(--fg2)">Edit</button>
+        <button class="btn-icon" title="Remove client" onclick="confirmDeleteFromDetail()">✕</button>
+      </div>
+    </div>
+
+    <!-- Package progress -->
+    <div class="pkg-progress-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="detail-card-title" style="margin-bottom:0">Package</div>
+        <span id="detailPkgBadge"></span>
+      </div>
+      <div class="pkg-progress-row">
+        <div>
+          <div class="pkg-big-num" id="detailRemaining"></div>
+          <div class="pkg-big-label">sessions remaining</div>
+        </div>
+        <div class="pkg-progress-bar-wrap">
+          <div class="pkg-progress-track">
+            <div class="pkg-progress-fill" id="detailProgressFill" style="width:0%"></div>
+          </div>
+          <div class="pkg-progress-meta">
+            <span id="detailSessionsUsed"></span>
+            <span id="detailStatusChip"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Contact & Info -->
+      <div class="detail-card">
+        <div class="detail-card-title">Contact & Info</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">Phone</div><div class="info-value" id="detailPhone"></div></div>
+          <div class="info-item"><div class="info-label">Email</div><div class="info-value" id="detailEmail"></div></div>
+          <div class="info-item"><div class="info-label">Start Date</div><div class="info-value" id="detailStart"></div></div>
+          <div class="info-item"><div class="info-label">Package Type</div><div class="info-value" id="detailPkgType"></div></div>
+        </div>
+        <div id="detailRecurringWrap" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:none">
+          <div class="info-label" style="margin-bottom:8px">Recurring Schedule</div>
+          <div class="recurring-schedule-info" id="detailRecurring"></div>
+        </div>
+      </div>
+      <!-- EMS Suit Sizes -->
+      <div class="detail-card">
+        <div class="detail-card-title">EMS Suit Sizes</div>
+        <div class="size-boxes">
+          <div class="size-box">
+            <div class="size-box-label">Vest</div>
+            <div class="size-box-value" id="detailVest"></div>
+          </div>
+          <div class="size-box">
+            <div class="size-box-label">Bottom</div>
+            <div class="size-box-value" id="detailBottom"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="notes-card" id="detailNotesCard">
+      <div class="detail-card-title">Notes</div>
+      <div id="detailNotes"></div>
+    </div>
+
+    <!-- Package History -->
+    <div class="pkg-history-section" id="detailPkgHistory">
+      <div class="history-section-header">
+        <span class="history-section-title">Package History</span>
+        <button class="btn-sm history-log-btn" onclick="openRenewModal()">+ Renew Package</button>
+      </div>
+      <div id="detailPkgHistoryList"></div>
+    </div>
+
+    <!-- Session History -->
+    <div class="history-section">
+      <div class="history-section-header">
+        <span class="history-section-title">Session History</span>
+        <span class="history-count" id="detailSessionCount"></span>
+        <button class="btn-sm history-log-btn" id="detailLogBtn2" onclick="openLogModalFromDetail()">+ Log Session</button>
+      </div>
+      <div id="detailSessionList"></div>
+    </div>
+
+  </div><!-- /clientDetail -->
+
+</div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div class="tab-panel" id="panel-calendar">
+<div class="page-wrap">
+  <div class="gcal-banner" id="gcalBanner">
+    <span style="font-size:28px;line-height:1">📅</span>
+    <div class="gcal-banner-text">
+      <strong>Connect Google Calendar</strong>
+      Sync your sessions to Google Calendar and let clients book directly. Requires a backend connection — available once auth is set up.
+    </div>
+    <button class="btn-gcal" onclick="openGCalModal()">Connect</button>
+  </div>
+  <div class="cal-controls">
+    <div class="cal-week-nav-wrap">
+      <button class="week-nav-btn" id="calPrev" onclick="changeCalWeek(-1)">‹</button>
+      <span class="week-label" id="calWeekLabel" style="flex:1;text-align:center"></span>
+      <button class="week-nav-btn" id="calNext" onclick="changeCalWeek(1)">›</button>
+    </div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div id="dayDetailWrap" style="display:none">
+    <div class="day-detail-card">
+      <div class="day-detail-hdr">
+        <div class="day-detail-date-txt" id="dayDetailDateTxt"></div>
+        <span class="day-count-pill" id="dayCountPill"></span>
+        <div style="margin-left:auto">
+          <button class="btn-sm" id="dayLogBtn" onclick="openLogModalFromDay()">+ Log Session</button>
+        </div>
+      </div>
+      <div id="dayDetailList"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- GOOGLE CALENDAR MODAL -->
+<div class="modal-overlay" id="gcalModal" onclick="handleOverlayClick(event,'gcalModal')">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">📅 Google Calendar</div>
+    <div style="font-size:13px;color:var(--fg2);line-height:1.7;margin-bottom:20px">
+      Connecting Google Calendar will:<br>
+      <br>
+      <strong style="color:var(--fg)">✓ Sync logged sessions</strong> to your Google Calendar as events<br>
+      <strong style="color:var(--fg)">✓ Show recurring appointments</strong> in your personal calendar<br>
+      <strong style="color:var(--fg)">✓ Send reminders</strong> to clients before their sessions<br>
+      <br>
+      This requires a backend (Supabase, Firebase, or PocketBase). Once connected, you'll authorize with your Google account and sessions will sync automatically.
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--fg3);margin-bottom:20px">
+      Available once a backend is wired up. The local calendar view below works now using your session data.
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn-cancel" onclick="closeModal('gcalModal')">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT CLIENT MODAL -->
+<div class="modal-overlay" id="addModal" onclick="handleOverlayClick(event,'addModal')">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add Client</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="fName" placeholder="Jane"></div>
+      <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" id="lName" placeholder="Smith"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="phone" type="tel" placeholder="(720) 555-0100"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="email" type="email" placeholder="jane@email.com"></div>
+    </div>
+    <hr class="form-divider">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Package Type</label>
+        <select class="form-select" id="pkgType">
+          <option value="private">Private (1-on-1)</option>
+          <option value="semi">Semi-Private (2 people)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Total Sessions</label>
+        <select class="form-select" id="pkgSessions">
+          <option value="4">4 sessions</option>
+          <option value="8" selected>8 sessions</option>
+          <option value="12">12 sessions</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" id="startDate" type="date"></div>
+    <hr class="form-divider">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Vest Size</label>
+        <select class="form-select" id="vestSize">
+          <option value="">Select…</option>
+          <option>V1</option><option>V2</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Bottom Size</label>
+        <select class="form-select" id="bottomSize">
+          <option value="">Select…</option>
+          <option>V1</option><option>V2</option><option>V3</option>
+        </select>
+      </div>
+    </div>
+    <hr class="form-divider">
+    <div class="form-group">
+      <label class="form-label">Recurring Days</label>
+      <div class="day-toggle-row" id="recurringDaysWrap"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Session Time</label><input class="form-input" id="recurringTime" type="time"></div>
+      <div class="form-group"><label class="form-label">Default Trainer</label>
+        <select class="form-select" id="recurringTrainer">
+          <option value="">Any trainer</option>
+          <option>Heather Benes</option><option>Amy Bailey</option><option>Lisa Wuthrich</option><option>Katie</option>
+        </select>
+      </div>
+    </div>
+    <hr class="form-divider">
+    <div class="form-group"><label class="form-label">Client Notes</label><textarea class="form-textarea" id="clientNotes" placeholder="Goals, preferred schedule, health notes…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-submit" id="saveClientBtn" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG SESSION MODAL -->
+<div class="modal-overlay" id="logModal" onclick="handleOverlayClick(event,'logModal')">
+  <div class="modal">
+    <div class="modal-title" id="logModalTitle">Log Session</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Date *</label><input class="form-input" id="sessionDate" type="date"></div>
+      <div class="form-group"><label class="form-label">Trainer *</label>
+        <select class="form-select" id="sessionTrainer">
+          <option value="">Select trainer…</option>
+          <option value="Heather Benes">Heather Benes</option>
+          <option value="Amy Bailey">Amy Bailey</option>
+          <option value="Lisa Wuthrich">Lisa Wuthrich</option>
+          <option value="Katie">Katie</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Session Notes (optional)</label><textarea class="form-textarea" id="sessionNotes" placeholder="e.g. Focused on arms and core, great intensity…"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('logModal')">Cancel</button>
+      <button class="btn-submit" id="logSessionBtn" onclick="confirmLogSession()">Log Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENEW PACKAGE MODAL -->
+<div class="modal-overlay" id="renewModal" onclick="handleOverlayClick(event,'renewModal')">
+  <div class="modal">
+    <div class="modal-title">Renew Package</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Purchase Date *</label><input class="form-input" id="renewDate" type="date"></div>
+      <div class="form-group"><label class="form-label">Package Type</label>
+        <select class="form-select" id="renewPkgType">
+          <option value="private">Private (1-on-1)</option>
+          <option value="semi">Semi-Private (2 people)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Sessions</label>
+      <select class="form-select" id="renewSessions">
+        <option value="4">4 sessions</option>
+        <option value="8" selected>8 sessions</option>
+        <option value="12">12 sessions</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Notes (optional)</label><input class="form-input" id="renewNotes" placeholder="e.g. Renewed online, paid in full"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('renewModal')">Cancel</button>
+      <button class="btn-submit" id="renewBtn" onclick="confirmRenew()">Save Package</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">Remove client?</div>
+    <div style="font-size:13px;color:var(--fg2);margin-bottom:20px;line-height:1.6" id="confirmBody"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn-cancel" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn-danger" id="confirmDeleteBtn">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TRAINERS = ['Heather Benes', 'Amy Bailey', 'Lisa Wuthrich', 'Katie'];
+const TRAINER_INITIALS = { 'Heather Benes': 'HB', 'Amy Bailey': 'AB', 'Lisa Wuthrich': 'LW', 'Katie': 'KT' };
+const STORAGE_KEY = 'eb_admin_v5';
+
+let clients = [];
+let currentWeekOffset = 0;
+let loggingClientId = null;
+let activeFilter = 'all';
+let _editingId = null;
+let _detailClientId = null;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ===== DATA =====
+function loadClients() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) { clients = JSON.parse(r); return; } } catch(e) {}
+  seed();
+}
+function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clients)); } catch(e) {} }
+
+function seed() {
+  const today = new Date();
+  const dAgo = n => { const d = new Date(today); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
+  clients = [
+    { id:uid(), first_name:'Sarah', last_name:'Thompson', email:'sarah.t@gmail.com', phone:'(720) 555-0141', pkg_type:'private', total_sessions:12, start_date:dAgo(45), vest_size:'V1', bottom_size:'V1', recurring_days:['Tuesday','Thursday'], recurring_time:'09:00', recurring_trainer:'Heather Benes', notes:'Tuesday/Thursday mornings. Goal: weight loss and toning.',
+      sessions:[
+        {id:uid(),date:dAgo(43),trainer:'Heather Benes',notes:'First session, great form'},
+        {id:uid(),date:dAgo(40),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(36),trainer:'Amy Bailey',notes:'Increased intensity'},
+        {id:uid(),date:dAgo(33),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(29),trainer:'Amy Bailey',notes:''},
+        {id:uid(),date:dAgo(26),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(22),trainer:'Amy Bailey',notes:''},
+        {id:uid(),date:dAgo(19),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(5),trainer:'Amy Bailey',notes:'Very strong session'},
+      ]},
+    { id:uid(), first_name:'Marcus', last_name:'Lee', email:'marcuslee@email.com', phone:'(303) 555-0288', pkg_type:'semi', total_sessions:8, start_date:dAgo(60), vest_size:'V2', bottom_size:'V3', recurring_days:['Monday','Wednesday'], recurring_time:'10:00', recurring_trainer:'Amy Bailey', notes:'Trains with partner Ryan Cole.',
+      sessions:Array.from({length:8},(_,i)=>({id:uid(),date:dAgo(55-i*7),trainer:TRAINERS[i%3],notes:''}))},
+    { id:uid(), first_name:'Jenna', last_name:'Rivera', email:'', phone:'(720) 555-0399', pkg_type:'private', total_sessions:4, start_date:dAgo(14), vest_size:'V1', bottom_size:'V1', recurring_days:['Wednesday'], recurring_time:'11:00', recurring_trainer:'Lisa Wuthrich', notes:'New to EMS. Take it slow first two sessions.',
+      sessions:[
+        {id:uid(),date:dAgo(12),trainer:'Lisa Wuthrich',notes:'Intro session, went well'},
+        {id:uid(),date:dAgo(5),trainer:'Lisa Wuthrich',notes:'Increased chest frequency'},
+      ]},
+    { id:uid(), first_name:'Tom', last_name:'Walcott', email:'tom.w@gmail.com', phone:'(303) 555-0177', pkg_type:'semi', total_sessions:8, start_date:dAgo(55), vest_size:'V2', bottom_size:'V3', recurring_days:['Monday','Friday'], recurring_time:'17:00', recurring_trainer:'Heather Benes', notes:'Trains with wife Jessica. Prefers late afternoon.',
+      sessions:Array.from({length:7},(_,i)=>({id:uid(),date:dAgo(50-i*7),trainer:TRAINERS[i%2],notes:''}))},
+    { id:uid(), first_name:'Amanda', last_name:'Chen', email:'achen@work.com', phone:'', pkg_type:'private', total_sessions:12, start_date:dAgo(20), vest_size:'V1', bottom_size:'V2', recurring_days:['Tuesday','Thursday'], recurring_time:'07:00', recurring_trainer:'Heather Benes', notes:'Corporate wellness. Very motivated.',
+      sessions:[
+        {id:uid(),date:dAgo(18),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(14),trainer:'Heather Benes',notes:''},
+        {id:uid(),date:dAgo(7),trainer:'Amy Bailey',notes:''},
+        {id:uid(),date:dAgo(3),trainer:'Heather Benes',notes:'Strongest session yet'},
+      ]},
+    { id:uid(), first_name:'Derek', last_name:'Okafor', email:'', phone:'(720) 555-0455', pkg_type:'private', total_sessions:8, start_date:dAgo(60), vest_size:'V2', bottom_size:'V3', recurring_days:null, recurring_time:null, recurring_trainer:null, notes:'Ready to renew. Interested in a new package.',
+      sessions:Array.from({length:8},(_,i)=>({id:uid(),date:dAgo(58-i*7),trainer:TRAINERS[i%2],notes:''}))},
+  ];
+  persist();
+}
+
+async function dbAddClient(data) { const c={id:uid(),...data,sessions:[]}; clients.push(c); persist(); return c; }
+async function dbUpdateClient(id,data) { const c=clients.find(x=>x.id===id); if(c) Object.assign(c,data); persist(); }
+async function dbDeleteClient(id) { clients=clients.filter(x=>x.id!==id); persist(); }
+async function dbAddSession(data) { const s={id:uid(),...data}; const c=clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(s); persist(); return s; }
+async function dbDeleteSession(sessionId) { clients.forEach(c=>{c.sessions=c.sessions.filter(s=>s.id!==sessionId);}); persist(); }
+async function dbAddPackage(clientId, data) {
+  const c = clients.find(x=>x.id===clientId); if(!c) return;
+  if (!c.packages) c.packages = [];
+  // move sessions to history before resetting
+  const pkg = { id:uid(), date:data.date, pkg_type:data.pkg_type, total_sessions:data.total_sessions, notes:data.notes||null };
+  c.packages.unshift(pkg); // newest first
+  // update active package totals and reset sessions for new package
+  c.pkg_type = data.pkg_type;
+  c.total_sessions = data.total_sessions;
+  c.sessions = [];
+  persist(); return pkg;
+}
+
+function signOut() { showToast('Sign out will work once auth is connected.', 'warning'); }
+
+// ===== HELPERS =====
+function remaining(c) { return Math.max(0, c.total_sessions - c.sessions.length); }
+function status(c) { const r=remaining(c); if(r===0) return 'expired'; if(r<=2) return 'low'; return 'active'; }
+function pct(c) { return Math.min(100, Math.round((c.sessions.length/c.total_sessions)*100)); }
+function fmt(d) { return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function fmtFull(d) { return new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }
+function fmtTime(t) { if(!t) return '—'; const [h,m]=t.split(':').map(Number); const ap=h>=12?'PM':'AM'; const h12=(h%12)||12; return `${h12}:${m.toString().padStart(2,'0')} ${ap}`; }
+function getWeekRange(offset) {
+  const now=new Date(), mon=new Date(now);
+  mon.setDate(now.getDate()-((now.getDay()+6)%7)+offset*7); mon.setHours(0,0,0,0);
+  const sun=new Date(mon); sun.setDate(mon.getDate()+6); sun.setHours(23,59,59,999);
+  return {start:mon,end:sun};
+}
+
+// ===== CLIENT DETAIL =====
+function openDetail(id) {
+  _detailClientId = id;
+  renderDetail(id);
+  document.getElementById('clientListView').classList.add('hidden');
+  document.getElementById('clientDetail').classList.add('show');
+  window.scrollTo(0,0);
+}
+
+function closeDetail() {
+  _detailClientId = null;
+  document.getElementById('clientDetail').classList.remove('show');
+  document.getElementById('clientListView').classList.remove('hidden');
+}
+
+function renderDetail(id) {
+  const c = clients.find(x=>x.id===id);
+  if (!c) return;
+  const r = remaining(c), st = status(c), p = pct(c);
+  const barClass = st==='expired'?'danger':st==='low'?'warn':'good';
+
+  document.getElementById('detailBreadcrumb').textContent = `${c.first_name} ${c.last_name}`;
+  document.getElementById('detailAvatar').textContent = `${c.first_name[0]}${c.last_name[0]}`;
+  document.getElementById('detailName').textContent = `${c.first_name} ${c.last_name}`;
+  document.getElementById('detailSince').textContent = c.start_date ? `Client since ${fmt(c.start_date)}` : 'Client';
+
+  // Package
+  document.getElementById('detailPkgBadge').innerHTML = c.pkg_type==='private'
+    ? '<span class="pkg-badge pkg-private">Private</span>'
+    : '<span class="pkg-badge pkg-semi">Semi-Private</span>';
+  const remEl = document.getElementById('detailRemaining');
+  remEl.textContent = r;
+  remEl.className = `pkg-big-num ${barClass}`;
+  document.getElementById('detailProgressFill').style.width = p + '%';
+  document.getElementById('detailProgressFill').className = `pkg-progress-fill ${barClass}`;
+  document.getElementById('detailSessionsUsed').textContent = `${c.sessions.length} of ${c.total_sessions} used`;
+  const chipHtml = st==='expired'
+    ? '<span class="status-chip status-expired">Out of sessions</span>'
+    : st==='low' ? '<span class="status-chip status-low">Running low</span>'
+    : '<span class="status-chip status-active">Active</span>';
+  document.getElementById('detailStatusChip').innerHTML = chipHtml;
+
+  // Log session btn state
+  const logDisabled = st==='expired';
+  document.getElementById('detailLogBtn').disabled = logDisabled;
+  document.getElementById('detailLogBtn2').disabled = logDisabled;
+
+  // Contact
+  document.getElementById('detailPhone').innerHTML = c.phone || '<span class="empty">—</span>';
+  document.getElementById('detailEmail').innerHTML = c.email || '<span class="empty">—</span>';
+  document.getElementById('detailStart').textContent = c.start_date ? fmt(c.start_date) : '—';
+  document.getElementById('detailPkgType').textContent = c.pkg_type==='private' ? 'Private (1-on-1)' : 'Semi-Private';
+
+  // Sizes
+  const vestEl = document.getElementById('detailVest');
+  vestEl.textContent = c.vest_size || '—';
+  vestEl.className = `size-box-value${c.vest_size?'':' empty'}`;
+  const bottomEl = document.getElementById('detailBottom');
+  bottomEl.textContent = c.bottom_size || '—';
+  bottomEl.className = `size-box-value${c.bottom_size?'':' empty'}`;
+
+  // Recurring schedule
+  const recurringWrap = document.getElementById('detailRecurringWrap');
+  if (c.recurring_days && c.recurring_days.length) {
+    recurringWrap.style.display = '';
+    document.getElementById('detailRecurring').innerHTML =
+      c.recurring_days.map(d=>`<span class="recurring-day-chip">${d}</span>`).join('')
+      + (c.recurring_time ? `<span style="font-size:12px;color:var(--fg2);margin-left:4px">${fmtTime(c.recurring_time)}</span>` : '')
+      + (c.recurring_trainer ? `<span style="font-size:12px;color:var(--accent);margin-left:8px">${c.recurring_trainer}</span>` : '');
+  } else {
+    recurringWrap.style.display = 'none';
+  }
+
+  // Notes
+  const notesEl = document.getElementById('detailNotes');
+  notesEl.innerHTML = c.notes
+    ? `<div class="notes-text">${c.notes}</div>`
+    : '<div class="notes-empty">No notes added yet.</div>';
+
+  // Package history
+  renderDetailPkgHistory(c);
+  // Sessions
+  renderDetailSessions(c);
+}
+
+function renderDetailSessions(c) {
+  const sorted = c.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('detailSessionCount').textContent = `${c.sessions.length} sessions`;
+  const el = document.getElementById('detailSessionList');
+  if (!sorted.length) {
+    el.innerHTML = '<div class="empty-sessions-inline">No sessions logged yet. Click "+ Log Session" to add the first one.</div>';
+    return;
+  }
+  el.innerHTML = sorted.map((s,i) => `
+    <div class="session-entry">
+      <div class="session-num">${c.sessions.length - i}</div>
+      <div class="session-entry-info">
+        <div class="session-entry-date">${fmtFull(s.date)}</div>
+        <div class="session-entry-trainer">${s.trainer}</div>
+        ${s.notes ? `<div class="session-entry-notes">${s.notes}</div>` : ''}
+      </div>
+      <button class="session-entry-delete" title="Remove" onclick="deleteSessionFromDetail('${c.id}','${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+function renderDetailPkgHistory(c) {
+  const pkgs = c.packages || [];
+  const el = document.getElementById('detailPkgHistoryList');
+  if (!pkgs.length) {
+    el.innerHTML = '<div class="empty-sessions-inline">No package history yet. Current package is the first one.</div>';
+    return;
+  }
+  el.innerHTML = pkgs.map((p, i) => {
+    const isCurrent = i === 0;
+    const typeLabel = p.pkg_type === 'private' ? 'Private (1-on-1)' : 'Semi-Private';
+    return `<div class="pkg-history-entry">
+      <div class="pkg-history-icon ${isCurrent?'current':''}">📦</div>
+      <div class="pkg-history-info">
+        <div class="pkg-history-label">${p.total_sessions}-session ${typeLabel}</div>
+        <div class="pkg-history-meta">Purchased ${fmt(p.date)}${p.notes?` · ${p.notes}`:''}</div>
+      </div>
+      ${isCurrent ? '<span class="pkg-history-current">Current</span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function openRenewModal() {
+  if (!_detailClientId) return;
+  const c = clients.find(x=>x.id===_detailClientId);
+  document.getElementById('renewDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('renewPkgType').value = c ? c.pkg_type : 'private';
+  document.getElementById('renewSessions').value = c ? String(c.total_sessions) : '8';
+  document.getElementById('renewNotes').value = '';
+  document.getElementById('renewBtn').disabled = false;
+  document.getElementById('renewBtn').textContent = 'Save Package';
+  document.getElementById('renewModal').classList.add('open');
+}
+
+async function confirmRenew() {
+  if (!_detailClientId) return;
+  const date = document.getElementById('renewDate').value;
+  const pkg_type = document.getElementById('renewPkgType').value;
+  const total_sessions = parseInt(document.getElementById('renewSessions').value);
+  const notes = document.getElementById('renewNotes').value.trim();
+  if (!date) return;
+  document.getElementById('renewBtn').disabled = true;
+  document.getElementById('renewBtn').textContent = 'Saving…';
+  await dbAddPackage(_detailClientId, { date, pkg_type, total_sessions, notes });
+  closeModal('renewModal');
+  renderDetail(_detailClientId);
+  renderClients();
+  renderStats();
+  showToast('New package saved. Session count reset.', 'success');
+}
+
+async function deleteSessionFromDetail(clientId, sessionId) {
+  await dbDeleteSession(sessionId);
+  const c = clients.find(x=>x.id===clientId);
+  if (c) { c.sessions = c.sessions.filter(s=>s.id!==sessionId); renderDetail(clientId); }
+  renderStats();
+  showToast('Session removed.', 'success');
+}
+
+function openLogModalFromDetail() {
+  if (_detailClientId) openLogModal(_detailClientId);
+}
+function openEditModalFromDetail() {
+  if (_detailClientId) openEditModal(_detailClientId);
+}
+function confirmDeleteFromDetail() {
+  if (_detailClientId) confirmDelete(_detailClientId, true);
+}
+
+// ===== RENDER OVERVIEW =====
+function renderStats() {
+  const total=clients.length;
+  const expired=clients.filter(c=>status(c)==='expired').length;
+  const low=clients.filter(c=>status(c)==='low').length;
+  const {start,end}=getWeekRange(0);
+  const thisWeek=clients.reduce((n,c)=>n+c.sessions.filter(s=>{const d=new Date(s.date+'T00:00:00');return d>=start&&d<=end;}).length,0);
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Clients</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Active Packages</div><div class="stat-value good">${clients.filter(c=>status(c)==='active').length}</div></div>
+    <div class="stat-card"><div class="stat-label">Sessions This Week</div><div class="stat-value accent">${thisWeek}</div></div>
+    <div class="stat-card"><div class="stat-label">Need Renewal</div><div class="stat-value ${expired+low>0?(expired>0?'danger':'warn'):''}">${expired+low}</div></div>`;
+  const na=expired+low;
+  document.getElementById('alertBanner').classList.toggle('show',na>0);
+  document.getElementById('alertPill').classList.toggle('show',na>0);
+  if(na>0){const p=[];if(expired)p.push(`${expired} out of sessions`);if(low)p.push(`${low} running low`);document.getElementById('alertText').textContent=p.join(' · ')+' — time to reach out.';}
+}
+
+function renderWeek() {
+  const {start,end}=getWeekRange(currentWeekOffset);
+  document.getElementById('weekLabel').textContent=`Week of ${start.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+  document.getElementById('weekNext').disabled=currentWeekOffset>=0;
+  const all=[];
+  clients.forEach(c=>c.sessions.forEach(s=>{const d=new Date(s.date+'T00:00:00');if(d>=start&&d<=end)all.push({...s,client:c});}));
+  all.sort((a,b)=>a.date.localeCompare(b.date));
+  const counts={};TRAINERS.forEach(t=>counts[t]=0);all.forEach(s=>{if(counts[s.trainer]!==undefined)counts[s.trainer]++;});
+  document.getElementById('trainerBreakdown').innerHTML=all.length===0?'<div class="empty-recap">No sessions this week.</div>'
+    :TRAINERS.map(t=>`<div class="trainer-row"><div class="trainer-avatar">${TRAINER_INITIALS[t]}</div><div><div class="trainer-name">${t}</div></div><div class="trainer-count">${counts[t]}</div></div>`).join('');
+  document.getElementById('weekSessionsList').innerHTML=all.length===0?'<div class="empty-recap">No sessions this week yet.</div>'
+    :all.map(s=>`<div class="session-day-row"><div class="session-day-date">${fmtFull(s.date).split(',')[0]+','+(fmtFull(s.date).split(',')[1]||'')}</div><div class="session-day-info"><div class="session-day-client">${s.client.first_name} ${s.client.last_name}</div><div class="session-day-trainer">${s.trainer}</div>${s.notes?`<div class="session-day-meta">${s.notes}</div>`:''}</div></div>`).join('');
+  const cm=new Map(all.map(s=>[s.client.id,s.client]));
+  document.getElementById('weekClients').innerHTML=cm.size===0?'<div class="empty-recap">No clients trained this week.</div>'
+    :[...cm.values()].map(c=>{const cnt=all.filter(s=>s.client.id===c.id).length,r=remaining(c),st=status(c);
+      return `<div class="trainer-row"><div class="trainer-avatar" style="background:var(--bg3);color:var(--fg2)">${c.first_name[0]}${c.last_name[0]}</div><div><div class="trainer-name">${c.first_name} ${c.last_name}</div><div style="font-size:11px;color:var(--fg2)">${cnt} session${cnt>1?'s':''}</div></div>${st==='expired'?'<span class="status-chip status-expired" style="margin-left:auto">Expired</span>':st==='low'?`<span class="status-chip status-low" style="margin-left:auto">${r} left</span>`:`<span style="margin-left:auto;font-size:11px;color:var(--fg2)">${r} left</span>`}</div>`;}).join('');
+  const need=clients.filter(c=>status(c)!=='active').sort((a,b)=>(status(a)==='expired'?0:1)-(status(b)==='expired'?0:1));
+  document.getElementById('attentionList').innerHTML=need.length===0?'<div class="empty-recap" style="color:var(--good)">✓ All packages are active.</div>'
+    :need.map(c=>{const st=status(c),r=remaining(c),contact=c.phone||c.email||'No contact info';
+      return `<div class="trainer-row"><div class="trainer-avatar" style="background:${st==='expired'?'var(--danger-bg)':'var(--warn-bg)'};color:${st==='expired'?'var(--danger)':'var(--warn)'}">${c.first_name[0]}${c.last_name[0]}</div><div style="min-width:0"><div class="trainer-name">${c.first_name} ${c.last_name}</div><div style="font-size:11px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${contact}</div></div>${st==='expired'?'<span class="status-chip status-expired" style="margin-left:auto;flex-shrink:0">Out</span>':`<span class="status-chip status-low" style="margin-left:auto;flex-shrink:0">${r} left</span>`}</div>`;}).join('');
+}
+
+function renderClients() {
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  let list=clients.filter(c=>{
+    const name=(c.first_name+' '+c.last_name).toLowerCase();
+    if(q&&!name.includes(q)&&!(c.email||'').toLowerCase().includes(q)&&!(c.phone||'').includes(q))return false;
+    if(activeFilter==='expired'&&status(c)!=='expired')return false;
+    if(activeFilter==='low'&&status(c)!=='low')return false;
+    return true;
+  });
+  list.sort((a,b)=>{const o={expired:0,low:1,active:2},d=o[status(a)]-o[status(b)];return d!==0?d:(a.last_name+a.first_name).localeCompare(b.last_name+b.first_name);});
+  const container=document.getElementById('clientList'),empty=document.getElementById('emptyState');
+  if(!list.length){container.innerHTML='';empty.classList.add('show');return;}
+  empty.classList.remove('show');
+  container.innerHTML=list.map(c=>{
+    const r=remaining(c),st=status(c),p=pct(c),bar=st==='expired'?'danger':st==='low'?'warn':'good';
+    const statusHtml=st==='expired'?'<span class="status-chip status-expired">Out of sessions</span>':st==='low'?'<span class="status-chip status-low">Running low</span>':'<span class="status-chip status-active">Active</span>';
+    const pkgHtml=c.pkg_type==='private'?'<span class="pkg-badge pkg-private">Private</span>':'<span class="pkg-badge pkg-semi">Semi-Private</span>';
+    const last=c.sessions.length?c.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
+    const meta=[c.phone,c.email,last?`Last: ${fmt(last.date)}`:null].filter(Boolean);
+    const sizes=[];if(c.vest_size)sizes.push(`Vest ${c.vest_size}`);if(c.bottom_size)sizes.push(`Bottom ${c.bottom_size}`);
+    return `<div class="client-row ${st}">
+      <div>
+        <div class="client-name-link" onclick="openDetail('${c.id}')">${c.first_name} ${c.last_name}</div>
+        <div class="client-meta">${meta.map(x=>`<span>${x}</span>`).join('')}${sizes.map(x=>`<span style="color:var(--accent2)">${x}</span>`).join('')}</div>
+      </div>
+      <div>${pkgHtml}</div>
+      <div><span class="session-count">${r}</span><span class="session-total"> / ${c.total_sessions}</span>
+        <div class="progress-wrap"><div class="progress-bar ${bar}" style="width:${p}%"></div></div></div>
+      <div>${statusHtml}</div>
+      <div class="row-actions">
+        <button class="btn-sm" onclick="openLogModal('${c.id}')" ${st==='expired'?'disabled':''}>+ Session</button>
+        <button class="btn-icon" title="Edit" onclick="openEditModal('${c.id}')">✎</button>
+        <button class="btn-icon" title="Remove" onclick="confirmDelete('${c.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render() { renderStats(); renderWeek(); renderClients(); if(_detailClientId) renderDetail(_detailClientId); }
+
+// ===== FILTERS / WEEK =====
+function setFilter(f) {
+  activeFilter=f;
+  ['filterAll','filterExpired','filterLow'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('filter'+f.charAt(0).toUpperCase()+f.slice(1)).classList.add('active');
+  renderClients();
+}
+function changeWeek(dir){currentWeekOffset=Math.min(0,currentWeekOffset+dir);renderWeek();renderStats();}
+
+// ===== LOG SESSION =====
+function openLogModal(id) {
+  loggingClientId=id;
+  const c=clients.find(x=>x.id===id);
+  document.getElementById('logModalTitle').textContent=`Log Session — ${c.first_name} ${c.last_name}`;
+  document.getElementById('sessionDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('sessionTrainer').value='';
+  document.getElementById('sessionNotes').value='';
+  document.getElementById('logSessionBtn').textContent='Log Session';
+  document.getElementById('logSessionBtn').disabled=false;
+  document.getElementById('logModal').classList.add('open');
+}
+
+async function confirmLogSession() {
+  const c=clients.find(x=>x.id===loggingClientId);if(!c)return;
+  const date=document.getElementById('sessionDate').value,trainer=document.getElementById('sessionTrainer').value,notes=document.getElementById('sessionNotes').value.trim();
+  if(!date||!trainer){document.getElementById('sessionTrainer').focus();return;}
+  document.getElementById('logSessionBtn').disabled=true;document.getElementById('logSessionBtn').textContent='Saving…';
+  const row=await dbAddSession({client_id:c.id,date,trainer,notes});
+  c.sessions.push(row);closeModal('logModal');render();
+  const r=remaining(c);
+  if(r===0)showToast(`${c.first_name} has used all sessions — time to renew!`,'warning');
+  else if(r<=2)showToast(`Session logged. ${c.first_name} has ${r} session${r>1?'s':''} left.`,'warning');
+  else showToast(`Session logged for ${c.first_name} ${c.last_name}.`,'success');
+}
+
+// ===== ADD / EDIT CLIENT =====
+function openAddModal() {
+  _editingId=null;
+  document.getElementById('modalTitle').textContent='Add Client';
+  ['fName','lName','phone','email','clientNotes','recurringTime'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pkgType').value='private';
+  document.getElementById('pkgSessions').value='8';
+  document.getElementById('startDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('vestSize').value='';
+  document.getElementById('bottomSize').value='';
+  document.getElementById('recurringTrainer').value='';
+  renderDayToggles([]);
+  document.getElementById('saveClientBtn').textContent='Save Client';
+  document.getElementById('saveClientBtn').disabled=false;
+  document.getElementById('addModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  _editingId=id;
+  document.getElementById('modalTitle').textContent='Edit Client';
+  document.getElementById('fName').value=c.first_name;
+  document.getElementById('lName').value=c.last_name;
+  document.getElementById('phone').value=c.phone||'';
+  document.getElementById('email').value=c.email||'';
+  document.getElementById('pkgType').value=c.pkg_type;
+  document.getElementById('pkgSessions').value=String(c.total_sessions);
+  document.getElementById('startDate').value=c.start_date||'';
+  document.getElementById('vestSize').value=c.vest_size||'';
+  document.getElementById('bottomSize').value=c.bottom_size||'';
+  document.getElementById('recurringTime').value=c.recurring_time||'';
+  document.getElementById('recurringTrainer').value=c.recurring_trainer||'';
+  renderDayToggles(c.recurring_days||[]);
+  document.getElementById('clientNotes').value=c.notes||'';
+  document.getElementById('saveClientBtn').textContent='Save Changes';
+  document.getElementById('saveClientBtn').disabled=false;
+  document.getElementById('addModal').classList.add('open');
+}
+
+async function saveClient() {
+  const firstName=document.getElementById('fName').value.trim(),lastName=document.getElementById('lName').value.trim();
+  if(!firstName||!lastName){document.getElementById('fName').focus();return;}
+  const recurringDays=getSelectedDays();
+  const data={
+    first_name:firstName,last_name:lastName,
+    phone:document.getElementById('phone').value.trim()||null,
+    email:document.getElementById('email').value.trim()||null,
+    pkg_type:document.getElementById('pkgType').value,
+    total_sessions:parseInt(document.getElementById('pkgSessions').value),
+    start_date:document.getElementById('startDate').value||null,
+    vest_size:document.getElementById('vestSize').value||null,
+    bottom_size:document.getElementById('bottomSize').value||null,
+    recurring_days:recurringDays.length?recurringDays:null,
+    recurring_time:document.getElementById('recurringTime').value||null,
+    recurring_trainer:document.getElementById('recurringTrainer').value||null,
+    notes:document.getElementById('clientNotes').value.trim()||null
+  };
+  document.getElementById('saveClientBtn').disabled=true;document.getElementById('saveClientBtn').textContent='Saving…';
+  if(_editingId){await dbUpdateClient(_editingId,data);showToast(`${firstName} updated.`,'success');}
+  else{await dbAddClient(data);showToast(`${firstName} ${lastName} added.`,'success');}
+  closeModal('addModal');render();
+}
+
+// ===== DELETE =====
+function confirmDelete(id, fromDetail=false) {
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  document.getElementById('confirmBody').textContent=`Remove ${c.first_name} ${c.last_name} and all ${c.sessions.length} session records? This cannot be undone.`;
+  document.getElementById('confirmDeleteBtn').onclick=async()=>{
+    await dbDeleteClient(id);
+    if(fromDetail)closeDetail();
+    closeModal('confirmModal');render();showToast(`${c.first_name} removed.`,'success');
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+// ===== MODAL UTILS =====
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function handleOverlayClick(e,id){if(e.target.id===id)closeModal(id);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','logModal','renewModal','gcalModal','confirmModal'].forEach(closeModal);});
+
+// ===== TABS =====
+function switchTab(tab){
+  ['overview','clients','calendar'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('panel-'+t).classList.toggle('active',t===tab);
+  });
+  if(tab==='calendar') renderCalendar();
+}
+
+// ===== CALENDAR =====
+const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const WEEKDAYS_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let currentCalWeekOffset = 0;
+let selectedCalDay = null;
+let calLogClientId = null;
+
+function getDayIndex(d) { return d.getDay()===0?6:d.getDay()-1; } // 0=Mon…6=Sun
+function getDayName(d) { return WEEKDAYS[getDayIndex(d)]; }
+function dateStrFromDate(d) { return d.toISOString().slice(0,10); }
+
+function getCalWeekDays(offset) {
+  const now=new Date(), mon=new Date(now);
+  mon.setDate(now.getDate()-getDayIndex(now)+offset*7); mon.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+
+function getLoggedForDay(ds) {
+  const rows=[];
+  clients.forEach(c=>c.sessions.filter(s=>s.date===ds).forEach(s=>rows.push({type:'logged',client:c,session:s,time:c.recurring_time||'',trainer:s.trainer,notes:s.notes})));
+  return rows;
+}
+
+function getRecurringForDay(d) {
+  const ds=dateStrFromDate(d), dayName=getDayName(d);
+  const today=new Date(); today.setHours(0,0,0,0);
+  if(d<today) return [];
+  const rows=[];
+  clients.forEach(c=>{
+    if(!c.recurring_days||!c.recurring_days.includes(dayName)) return;
+    if(c.sessions.some(s=>s.date===ds)) return; // already logged
+    if(status(c)==='expired') return;
+    rows.push({type:'recurring',client:c,time:c.recurring_time||'',trainer:c.recurring_trainer||'',notes:''});
+  });
+  return rows;
+}
+
+function renderCalendar() {
+  const days=getCalWeekDays(currentCalWeekOffset);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const start=days[0], end=days[6];
+  document.getElementById('calWeekLabel').textContent=`Week of ${start.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${end.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+  document.getElementById('calNext').disabled=currentCalWeekOffset>=4;
+  document.getElementById('calGrid').innerHTML=days.map(d=>{
+    const ds=dateStrFromDate(d), isToday=d.getTime()===today.getTime(), isSel=ds===selectedCalDay;
+    const logged=getLoggedForDay(ds), recurring=getRecurringForDay(d), all=[...logged,...recurring];
+    const show=all.slice(0,3), extra=all.length-3;
+    const numEl=isToday?`<div class="cal-day-num"><span class="is-today">${d.getDate()}</span></div>`:`<div class="cal-day-num">${d.getDate()}</div>`;
+    const chips=show.map(e=>`<span class="cal-chip ${e.type}">${e.client.first_name} ${e.client.last_name[0]}.</span>`).join('');
+    const extraChip=extra>0?`<span class="cal-chip more">+${extra}</span>`:'';
+    return `<div class="cal-day${isToday?' today':''}${isSel?' selected':''}" onclick="selectCalDay('${ds}')">
+      <div class="cal-day-label">${WEEKDAYS_SHORT[getDayIndex(d)]}</div>
+      ${numEl}${chips}${extraChip}
+    </div>`;
+  }).join('');
+  if(selectedCalDay) renderDayDetail(selectedCalDay);
+}
+
+function selectCalDay(ds) {
+  selectedCalDay=ds;
+  renderCalendar();
+  document.getElementById('dayDetailWrap').style.display='block';
+  renderDayDetail(ds);
+}
+
+function renderDayDetail(ds) {
+  const d=new Date(ds+'T00:00:00');
+  document.getElementById('dayDetailDateTxt').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const logged=getLoggedForDay(ds), recurring=getRecurringForDay(d);
+  const all=[...logged,...recurring].sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+  document.getElementById('dayCountPill').textContent=`${all.length} session${all.length!==1?'s':''}`;
+  const isToday=dateStrFromDate(new Date())===ds, isFuture=new Date(ds+'T00:00:00')>=new Date(new Date().toDateString());
+  document.getElementById('dayLogBtn').style.display=isFuture||isToday?'':'none';
+  calLogClientId=null;
+  const el=document.getElementById('dayDetailList');
+  if(!all.length){el.innerHTML='<div class="day-empty">No sessions scheduled. Click "+ Log Session" to add one.</div>';return;}
+  el.innerHTML=all.map(e=>{
+    const timeStr=fmtTime(e.time)||'—';
+    const logBtn=e.type==='recurring'?`<button class="btn-sm" style="font-size:11px;padding:4px 9px" onclick="quickLogFromDay('${e.client.id}','${ds}')">Log</button>`:'';
+    const note=e.type==='logged'&&e.notes?`<div class="day-entry-note">${e.notes}</div>`:e.type==='recurring'?`<div class="day-entry-note" style="color:var(--fg3)">Recurring — not yet logged</div>`:'';
+    return `<div class="day-entry">
+      <div class="day-entry-time">${timeStr}</div>
+      <div class="day-entry-dot ${e.type}"></div>
+      <div class="day-entry-info">
+        <span class="day-entry-name" onclick="viewClientFromCal('${e.client.id}')">${e.client.first_name} ${e.client.last_name}</span>
+        <div class="day-entry-trainer">${e.trainer||'No trainer assigned'}</div>
+        ${note}
+      </div>
+      <div class="day-entry-actions">
+        <span class="day-entry-badge ${e.type}">${e.type==='logged'?'Logged':'Scheduled'}</span>
+        ${logBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewClientFromCal(id) {
+  switchTab('clients');
+  setTimeout(()=>openDetail(id),50);
+}
+
+function quickLogFromDay(clientId, ds) {
+  loggingClientId=clientId;
+  const c=clients.find(x=>x.id===clientId);
+  document.getElementById('logModalTitle').textContent=`Log Session — ${c.first_name} ${c.last_name}`;
+  document.getElementById('sessionDate').value=ds;
+  document.getElementById('sessionTrainer').value=c.recurring_trainer||'';
+  document.getElementById('sessionNotes').value='';
+  document.getElementById('logSessionBtn').textContent='Log Session';
+  document.getElementById('logSessionBtn').disabled=false;
+  document.getElementById('logModal').classList.add('open');
+}
+
+function openLogModalFromDay() {
+  // open log modal with day pre-filled, no client pre-selected
+  loggingClientId=null;
+  document.getElementById('logModalTitle').textContent='Log Session';
+  document.getElementById('sessionDate').value=selectedCalDay||new Date().toISOString().slice(0,10);
+  document.getElementById('sessionTrainer').value='';
+  document.getElementById('sessionNotes').value='';
+  // Need client selector — build a simple one
+  buildCalLogModal();
+}
+
+function buildCalLogModal() {
+  // Add a client selector to the log modal if not present
+  let sel=document.getElementById('logClientSelect');
+  if(!sel){
+    sel=document.createElement('div');
+    sel.id='logClientSelectWrap';
+    sel.innerHTML=`<div class="form-group" style="margin-bottom:14px"><label class="form-label">Client</label><select class="form-select" id="logClientSelect" onchange="loggingClientId=this.value"><option value="">Select client…</option>${clients.map(c=>`<option value="${c.id}">${c.first_name} ${c.last_name}</option>`).join('')}</select></div>`;
+    document.getElementById('logModal').querySelector('.modal').insertBefore(sel, document.getElementById('logModal').querySelector('.form-row'));
+  } else {
+    document.getElementById('logClientSelect').value='';
+  }
+  loggingClientId=null;
+  document.getElementById('logModal').classList.add('open');
+}
+
+function changeCalWeek(dir){currentCalWeekOffset=Math.min(4,Math.max(-52,currentCalWeekOffset+dir));renderCalendar();}
+function openGCalModal(){document.getElementById('gcalModal').classList.add('open');}
+
+// Day toggles for recurring schedule in modal
+function renderDayToggles(selected=[]) {
+  const wrap=document.getElementById('recurringDaysWrap');
+  wrap.innerHTML=WEEKDAYS.map((d,i)=>`<button type="button" class="day-toggle${selected.includes(d)?' active':''}" data-day="${d}" onclick="this.classList.toggle('active')">${WEEKDAYS_SHORT[i]}</button>`).join('');
+}
+function getSelectedDays() {
+  return Array.from(document.querySelectorAll('#recurringDaysWrap .day-toggle.active')).map(b=>b.getAttribute('data-day'));
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);}
+
+// ===== INIT =====
+loadClients();
+render();
+</script>
+</body>
+</html>
