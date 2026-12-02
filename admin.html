@@ -253,6 +253,29 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger { background: var(--danger); border: none; border-radius: 8px; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; }
 
+/* TODO PANEL */
+.todo-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 20px; }
+.todo-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.todo-panel-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); }
+.todo-add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.todo-add-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; color: var(--fg); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s; }
+.todo-add-input:focus { border-color: var(--accent); }
+.todo-add-input::placeholder { color: var(--fg3); }
+.todo-add-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+.todo-add-btn:hover { opacity: 0.85; }
+.todo-list { display: flex; flex-direction: column; gap: 2px; }
+.todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; transition: background 0.1s; }
+.todo-item:hover { background: var(--bg3); }
+.todo-item:hover .todo-delete { opacity: 1; }
+.todo-check { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--border); background: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.todo-check.done { background: var(--good); border-color: var(--good); }
+.todo-check.done::after { content: '✓'; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
+.todo-text { flex: 1; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.todo-text.done { text-decoration: line-through; color: var(--fg3); }
+.todo-delete { background: none; border: none; color: var(--fg3); cursor: pointer; font-size: 14px; padding: 2px 4px; opacity: 0; transition: color 0.15s, opacity 0.15s; }
+.todo-delete:hover { color: var(--danger); }
+.todo-empty { font-size: 13px; color: var(--fg3); text-align: center; padding: 16px 0; font-style: italic; }
+
 /* TOAST */
 .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.5); transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 300; max-width: 300px; }
 .toast.show { transform: translateY(0); opacity: 1; }
@@ -374,6 +397,16 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
   <div class="recap-grid">
     <div class="recap-card"><div class="recap-card-title">Clients Trained</div><div id="weekClients"></div></div>
     <div class="recap-card"><div class="recap-card-title">Packages Needing Attention</div><div id="attentionList"></div></div>
+  </div>
+  <div class="todo-panel">
+    <div class="todo-panel-header">
+      <span class="todo-panel-title">To-Do / Upcoming Features</span>
+    </div>
+    <div class="todo-add-row">
+      <input class="todo-add-input" id="todoInput" type="text" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="todo-add-btn" onclick="addTodo()">Add</button>
+    </div>
+    <div class="todo-list" id="todoList"></div>
   </div>
 </div>
 </div>
@@ -1455,6 +1488,51 @@ function getSelectedDays() {
   return Array.from(document.querySelectorAll('#recurringDaysWrap .day-toggle.active')).map(b=>b.getAttribute('data-day'));
 }
 
+// ===== TODO LIST =====
+const TODO_KEY = 'eb_todos';
+let todos = [];
+function loadTodos() {
+  try { todos = JSON.parse(localStorage.getItem(TODO_KEY)) || []; } catch(e) { todos = []; }
+  if (!todos.length) {
+    todos = [
+      { id: 1, text: 'Email reminders when client is out of sessions', done: false },
+      { id: 2, text: 'Connect recurring schedule to calendar — confirm sessions at end of day', done: false },
+      { id: 3, text: 'Alert / badge when a client reaches 8/8 sessions used', done: false }
+    ];
+  }
+  renderTodos();
+}
+function saveTodos() {
+  try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch(e) {}
+}
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  if (!list) return;
+  if (!todos.length) { list.innerHTML = '<div class="todo-empty">No tasks yet.</div>'; return; }
+  list.innerHTML = todos.map(t => `
+    <div class="todo-item" data-id="${t.id}">
+      <div class="todo-check${t.done?' done':''}" onclick="toggleTodo(${t.id})"></div>
+      <span class="todo-text${t.done?' done':''}" onclick="toggleTodo(${t.id})">${t.text}</span>
+      <button class="todo-delete" onclick="deleteTodo(${t.id})" title="Delete">✕</button>
+    </div>`).join('');
+}
+function addTodo() {
+  const inp = document.getElementById('todoInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  todos.push({ id: Date.now(), text, done: false });
+  saveTodos(); renderTodos();
+  inp.value = '';
+}
+function toggleTodo(id) {
+  const t = todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveTodos(); renderTodos(); }
+}
+function deleteTodo(id) {
+  todos = todos.filter(t => t.id !== id);
+  saveTodos(); renderTodos();
+}
+
 // ===== TOAST =====
 let toastTimer;
 function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);}
@@ -1481,6 +1559,7 @@ async function init() {
   document.getElementById('mainApp').style.display='';
   await loadClients();
   render();
+  loadTodos();
 }
 init();
 </script>
