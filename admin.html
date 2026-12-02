@@ -619,8 +619,9 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 <div class="modal-overlay" id="logModal" onclick="handleOverlayClick(event,'logModal')">
   <div class="modal">
     <div class="modal-title" id="logModalTitle">Log Session</div>
-    <div class="form-row">
+    <div class="form-row-3">
       <div class="form-group"><label class="form-label">Date *</label><input class="form-input" id="sessionDate" type="date"></div>
+      <div class="form-group"><label class="form-label">Time</label><input class="form-input" id="sessionTime" type="time"></div>
       <div class="form-group"><label class="form-label">Trainer *</label>
         <select class="form-select" id="sessionTrainer">
           <option value="">Select trainer…</option>
@@ -821,7 +822,7 @@ async function dbDeleteClient(id) {
 }
 async function dbAddSession(data) {
   if (_sb) {
-    const ins = { client_id:data.client_id, date:data.date, trainer:data.trainer, notes:data.notes||null };
+    const ins = { client_id:data.client_id, date:data.date, session_time:data.session_time||null, trainer:data.trainer, notes:data.notes||null };
     const {data:row,error} = await _sb.from('sessions').insert(ins).select().single();
     if (error) { showToast('Error logging session: '+error.message,'error'); throw error; }
     const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(row); return row;
@@ -1005,7 +1006,7 @@ function renderDetailSessions(c) {
     <div class="session-entry">
       <div class="session-num">${c.sessions.length - i}</div>
       <div class="session-entry-info">
-        <div class="session-entry-date">${fmtFull(s.date)}</div>
+        <div class="session-entry-date">${fmtFull(s.date)}${s.session_time ? ' <span style="color:var(--fg2);font-weight:400;font-size:12px">· '+s.session_time.slice(0,5)+'</span>' : ''}</div>
         <div class="session-entry-trainer">${s.trainer}</div>
         ${s.notes ? `<div class="session-entry-notes">${s.notes}</div>` : ''}
       </div>
@@ -1185,10 +1186,10 @@ function openLogModal(id) {
 
 async function confirmLogSession() {
   const c=clients.find(x=>x.id===loggingClientId);if(!c)return;
-  const date=document.getElementById('sessionDate').value,trainer=document.getElementById('sessionTrainer').value,notes=document.getElementById('sessionNotes').value.trim();
+  const date=document.getElementById('sessionDate').value,time=document.getElementById('sessionTime').value,trainer=document.getElementById('sessionTrainer').value,notes=document.getElementById('sessionNotes').value.trim();
   if(!date||!trainer){document.getElementById('sessionTrainer').focus();return;}
   document.getElementById('logSessionBtn').disabled=true;document.getElementById('logSessionBtn').textContent='Saving…';
-  await dbAddSession({client_id:c.id,date,trainer,notes});
+  await dbAddSession({client_id:c.id,date,session_time:time||null,trainer,notes});
   closeModal('logModal');render();
   const r=remaining(c);
   if(r===0)showToast(`${c.first_name} has used all sessions — time to renew!`,'warning');
