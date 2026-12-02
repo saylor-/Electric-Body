@@ -253,6 +253,10 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger { background: var(--danger); border: none; border-radius: 8px; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 16px; cursor: pointer; }
 
+/* SCHEDULE EMBED */
+.schedule-wrap { height: calc(100vh - 56px); padding: 0; }
+.schedule-wrap iframe { display: block; filter: invert(0.9) hue-rotate(180deg) saturate(0.85); border-radius: 0; }
+
 /* TODO PANEL */
 .todo-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 20px; }
 .todo-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -373,6 +377,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
     <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview')">Overview</button>
     <button class="tab-btn" id="tab-clients" onclick="switchTab('clients')">Clients</button>
     <button class="tab-btn" id="tab-calendar" onclick="switchTab('calendar')">Calendar</button>
+    <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')">Schedule</button>
   </div>
   <div class="nav-right">
     <span class="alert-pill" id="alertPill">⚠ Needs attention</span>
@@ -576,6 +581,21 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
     </div>
   </div>
 </div>
+</div>
+
+<!-- SCHEDULE TAB -->
+<div class="tab-panel" id="panel-schedule">
+  <div class="schedule-wrap">
+    <iframe
+      src="https://calendar.google.com/calendar/embed?src=8a730c43ac4dddbea11ca2461437a663ab0d582b7e6cc5217a7a566fbea095d8%40group.calendar.google.com&ctz=America%2FDenver&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&mode=WEEK"
+      style="border:0"
+      width="100%"
+      height="100%"
+      frameborder="0"
+      scrolling="no"
+      title="Electric Body Schedule">
+    </iframe>
+  </div>
 </div>
 
 <!-- GOOGLE CALENDAR MODAL -->
