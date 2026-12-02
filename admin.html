@@ -1350,7 +1350,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','logModa
 
 // ===== TABS =====
 function switchTab(tab){
-  ['overview','clients','calendar'].forEach(t=>{
+  ['overview','clients','calendar','schedule'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('active',t===tab);
     document.getElementById('panel-'+t).classList.toggle('active',t===tab);
   });
