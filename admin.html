@@ -376,8 +376,6 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
   <div class="tab-nav">
     <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview')">Overview</button>
     <button class="tab-btn" id="tab-clients" onclick="switchTab('clients')">Clients</button>
-    <button class="tab-btn" id="tab-calendar" onclick="switchTab('calendar')">Calendar</button>
-    <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')">Schedule</button>
   </div>
   <div class="nav-right">
     <span class="alert-pill" id="alertPill">⚠ Needs attention</span>
@@ -549,76 +547,6 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 </div>
 </div>
 
-<!-- CALENDAR TAB -->
-<div class="tab-panel" id="panel-calendar">
-<div class="page-wrap">
-  <div class="gcal-banner" id="gcalBanner">
-    <span style="font-size:28px;line-height:1">📅</span>
-    <div class="gcal-banner-text">
-      <strong>Connect Google Calendar</strong>
-      Sync your sessions to Google Calendar and let clients book directly. Requires a backend connection — available once auth is set up.
-    </div>
-    <button class="btn-gcal" onclick="openGCalModal()">Connect</button>
-  </div>
-  <div class="cal-controls">
-    <div class="cal-week-nav-wrap">
-      <button class="week-nav-btn" id="calPrev" onclick="changeCalWeek(-1)">‹</button>
-      <span class="week-label" id="calWeekLabel" style="flex:1;text-align:center"></span>
-      <button class="week-nav-btn" id="calNext" onclick="changeCalWeek(1)">›</button>
-    </div>
-  </div>
-  <div class="cal-grid" id="calGrid"></div>
-  <div id="dayDetailWrap" style="display:none">
-    <div class="day-detail-card">
-      <div class="day-detail-hdr">
-        <div class="day-detail-date-txt" id="dayDetailDateTxt"></div>
-        <span class="day-count-pill" id="dayCountPill"></span>
-        <div style="margin-left:auto">
-          <button class="btn-sm" id="dayLogBtn" onclick="openLogModalFromDay()">+ Log Session</button>
-        </div>
-      </div>
-      <div id="dayDetailList"></div>
-    </div>
-  </div>
-</div>
-</div>
-
-<!-- SCHEDULE TAB -->
-<div class="tab-panel" id="panel-schedule">
-  <div class="schedule-wrap">
-    <iframe
-      src="https://calendar.google.com/calendar/embed?src=8a730c43ac4dddbea11ca2461437a663ab0d582b7e6cc5217a7a566fbea095d8%40group.calendar.google.com&ctz=America%2FDenver&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&mode=WEEK"
-      style="border:0"
-      width="100%"
-      height="100%"
-      frameborder="0"
-      scrolling="no"
-      title="Electric Body Schedule">
-    </iframe>
-  </div>
-</div>
-
-<!-- GOOGLE CALENDAR MODAL -->
-<div class="modal-overlay" id="gcalModal" onclick="handleOverlayClick(event,'gcalModal')">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-title">📅 Google Calendar</div>
-    <div style="font-size:13px;color:var(--fg2);line-height:1.7;margin-bottom:20px">
-      Connecting Google Calendar will:<br>
-      <br>
-      <strong style="color:var(--fg)">✓ Sync logged sessions</strong> to your Google Calendar as events<br>
-      <strong style="color:var(--fg)">✓ Show recurring appointments</strong> in your personal calendar<br>
-      <strong style="color:var(--fg)">✓ Send reminders</strong> to clients before their sessions<br>
-      <br>
-      This requires a backend (Supabase, Firebase, or PocketBase). Once connected, you'll authorize with your Google account and sessions will sync automatically.
-    </div>
-    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--fg3);margin-bottom:20px">
-      Available once a backend is wired up. The local calendar view below works now using your session data.
-    </div>
-    <div style="display:flex;justify-content:flex-end">
-      <button class="btn-cancel" onclick="closeModal('gcalModal')">Got it</button>
-    </div>
-  </div>
-</div>
 
 <!-- ADD / EDIT CLIENT MODAL -->
 <div class="modal-overlay" id="addModal" onclick="handleOverlayClick(event,'addModal')">
@@ -1350,11 +1278,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','logModa
 
 // ===== TABS =====
 function switchTab(tab){
-  ['overview','clients','calendar','schedule'].forEach(t=>{
+  ['overview','clients'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('active',t===tab);
     document.getElementById('panel-'+t).classList.toggle('active',t===tab);
   });
-  if(tab==='calendar') renderCalendar();
 }
 
 // ===== CALENDAR =====
