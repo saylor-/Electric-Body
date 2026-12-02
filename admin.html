@@ -1207,8 +1207,8 @@ async function confirmLogSession() {
   const date=document.getElementById('sessionDate').value,trainer=document.getElementById('sessionTrainer').value,notes=document.getElementById('sessionNotes').value.trim();
   if(!date||!trainer){document.getElementById('sessionTrainer').focus();return;}
   document.getElementById('logSessionBtn').disabled=true;document.getElementById('logSessionBtn').textContent='Saving…';
-  const row=await dbAddSession({client_id:c.id,date,trainer,notes});
-  c.sessions.push(row);closeModal('logModal');render();
+  await dbAddSession({client_id:c.id,date,trainer,notes});
+  closeModal('logModal');render();
   const r=remaining(c);
   if(r===0)showToast(`${c.first_name} has used all sessions — time to renew!`,'warning');
   else if(r<=2)showToast(`Session logged. ${c.first_name} has ${r} session${r>1?'s':''} left.`,'warning');
