@@ -2,22 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Electric Body — Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
 <style>
 :root {
-  --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e2a; --bg4: #202535;
-  --border: #252a38; --fg: #e8eaf2; --fg2: #8a90a8; --fg3: #5a6080;
-  --accent: #5b8cff; --accent2: #00e5ff;
-  --good: #22d680; --warn: #f5a623; --danger: #ff4f6a;
-  --danger-bg: rgba(255,79,106,0.12); --warn-bg: rgba(245,166,35,0.12);
-  --good-bg: rgba(34,214,128,0.1); --accent-bg: rgba(91,140,255,0.12);
-  color-scheme: dark;
+  --bg: #f3f5f9; --bg2: #ffffff; --bg3: #f0f2f7; --bg4: #e3e7ef;
+  --border: #dde2eb; --fg: #161a25; --fg2: #5a6378; --fg3: #8a92a6;
+  --accent: #2f62e8; --accent2: #0e8fb0;
+  --good: #15924f; --warn: #b76a00; --danger: #d92d4a;
+  --danger-bg: rgba(217,45,74,0.09); --warn-bg: rgba(183,106,0,0.1);
+  --good-bg: rgba(21,146,79,0.1); --accent-bg: rgba(47,98,232,0.09);
+  color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; margin: 0; min-height: 100vh; font-size: 14px; }
+body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; margin: 0; min-height: 100vh; font-size: 14px; -webkit-text-size-adjust: 100%; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 /* AUTH SCREEN */
 .auth-screen { display:none; position:fixed; inset:0; background:var(--bg); z-index:200; align-items:center; justify-content:center; }
@@ -26,7 +27,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .auth-logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px; color:var(--fg); display:flex; align-items:center; gap:8px; margin-bottom:28px; }
 .auth-title { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; margin-bottom:6px; }
 .auth-sub { font-size:13px; color:var(--fg2); margin-bottom:28px; }
-.auth-error { background:var(--danger-bg); border:1px solid rgba(255,79,106,0.3); color:var(--danger); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px; display:none; }
+.auth-error { background:var(--danger-bg); border:1px solid rgba(217,45,74,0.3); color:var(--danger); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:16px; display:none; }
 .auth-error.show { display:block; }
 .btn-signin { width:100%; background:var(--accent); color:#fff; border:none; border-radius:9px; padding:12px; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; cursor:pointer; margin-top:8px; transition:opacity 0.15s; }
 .btn-signin:hover { opacity:0.88; }
@@ -87,7 +88,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .empty-recap { color: var(--fg3); font-size: 13px; text-align: center; padding: 24px 0; }
 
 /* ALERT BANNER */
-.alert-banner { background: var(--danger-bg); border: 1px solid rgba(255,79,106,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 20px; display: none; align-items: center; gap: 10px; font-size: 13px; color: var(--danger); }
+.alert-banner { background: var(--danger-bg); border: 1px solid rgba(217,45,74,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 20px; display: none; align-items: center; gap: 10px; font-size: 13px; color: var(--danger); }
 .alert-banner.show { display: flex; }
 
 /* TOOLBAR */
@@ -115,10 +116,10 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .client-meta { font-size: 11px; color: var(--fg2); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
 .pkg-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
 .pkg-private { background: var(--accent-bg); color: var(--accent); }
-.pkg-semi { background: rgba(0,229,255,0.1); color: var(--accent2); }
+.pkg-semi { background: rgba(14,143,176,0.1); color: var(--accent2); }
 .session-count { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
 .session-total { color: var(--fg2); font-size: 11px; }
-.progress-wrap { margin-top: 5px; height: 4px; background: var(--bg3); border-radius: 3px; overflow: hidden; max-width: 100px; }
+.progress-wrap { margin-top: 5px; height: 4px; background: var(--bg4); border-radius: 3px; overflow: hidden; max-width: 100px; }
 .progress-bar { height: 100%; border-radius: 3px; }
 .progress-bar.good { background: var(--good); }
 .progress-bar.warn { background: var(--warn); }
@@ -193,7 +194,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .pkg-big-num.good { color: var(--good); }
 .pkg-big-label { font-size: 12px; color: var(--fg2); margin-top: 2px; }
 .pkg-progress-bar-wrap { flex: 1; }
-.pkg-progress-track { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.pkg-progress-track { height: 8px; background: var(--bg4); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
 .pkg-progress-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
 .pkg-progress-fill.good { background: var(--good); }
 .pkg-progress-fill.warn { background: var(--warn); }
@@ -228,14 +229,19 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .session-entry-date { font-weight: 600; font-size: 13px; }
 .session-entry-trainer { font-size: 12px; color: var(--accent); margin-top: 2px; }
 .session-entry-notes { font-size: 12px; color: var(--fg2); margin-top: 4px; line-height: 1.5; }
-.session-entry-delete { background: none; border: none; color: var(--fg3); cursor: pointer; font-size: 14px; padding: 4px; transition: color 0.15s; flex-shrink: 0; }
-.session-entry-delete:hover { color: var(--danger); }
+.session-entry-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.session-entry-delete, .session-entry-edit { background: none; border: none; border-radius: 7px; color: var(--fg3); cursor: pointer; font-size: 14px; padding: 4px 6px; transition: color 0.15s, background 0.15s; flex-shrink: 0; font-family: inherit; }
+.session-entry-delete:hover { color: var(--danger); background: var(--danger-bg); }
+.session-entry-edit:hover { color: var(--accent); background: var(--accent-bg); }
+.session-group-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 20px; background: var(--bg3); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--fg2); }
+.session-group-head .pkg-history-current { font-weight: 600; }
+.session-group-empty { padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--fg3); font-style: italic; }
 .empty-sessions-inline { text-align: center; padding: 40px 20px; color: var(--fg3); font-size: 13px; }
 
 /* MODALS */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(22,26,37,0.45); backdrop-filter: blur(3px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .modal-overlay.open { opacity: 1; pointer-events: all; }
-.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 26px; width: 100%; max-width: 500px; transform: translateY(12px); transition: transform 0.2s; max-height: 90vh; overflow-y: auto; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 26px; width: 100%; max-width: 500px; box-shadow: 0 20px 60px rgba(22,26,37,0.18); transform: translateY(12px); transition: transform 0.2s; max-height: 90vh; overflow-y: auto; }
 .modal-overlay.open .modal { transform: translateY(0); }
 .modal-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 20px; }
 .form-group { margin-bottom: 14px; }
@@ -281,7 +287,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .todo-empty { font-size: 13px; color: var(--fg3); text-align: center; padding: 16px 0; font-style: italic; }
 
 /* TOAST */
-.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.5); transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 300; max-width: 300px; }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 32px rgba(22,26,37,0.16); transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 300; max-width: 300px; }
 .toast.show { transform: translateY(0); opacity: 1; }
 .toast.success { border-left: 3px solid var(--good); }
 .toast.warning { border-left: 3px solid var(--warn); }
@@ -297,13 +303,13 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .cal-day { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; min-height: 110px; padding: 10px 12px; cursor: pointer; transition: all 0.12s; }
 .cal-day:hover { background: var(--bg3); }
 .cal-day.today { border-color: var(--accent); }
-.cal-day.selected { background: var(--bg3); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(0,229,255,0.1); }
+.cal-day.selected { background: var(--bg3); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(14,143,176,0.1); }
 .cal-day-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg3); margin-bottom: 4px; }
 .cal-day-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: var(--fg); margin-bottom: 8px; }
 .cal-day-num.is-today { background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 .cal-chip { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.6; }
 .cal-chip.logged { background: var(--accent-bg); color: var(--accent); }
-.cal-chip.recurring { background: rgba(0,229,255,0.07); color: var(--accent2); }
+.cal-chip.recurring { background: rgba(14,143,176,0.08); color: var(--accent2); }
 .cal-chip.more { background: var(--bg4); color: var(--fg3); font-size: 9px; }
 .day-detail-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .day-detail-hdr { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
@@ -322,7 +328,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .day-entry-note { font-size: 11px; color: var(--fg2); margin-top: 2px; line-height: 1.5; }
 .day-entry-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; flex-shrink: 0; }
 .day-entry-badge.logged { background: var(--accent-bg); color: var(--accent); }
-.day-entry-badge.recurring { background: rgba(0,229,255,0.1); color: var(--accent2); }
+.day-entry-badge.recurring { background: rgba(14,143,176,0.1); color: var(--accent2); }
 .day-entry-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .day-empty { text-align: center; padding: 32px 20px; color: var(--fg3); font-size: 13px; }
 .day-toggle-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -330,25 +336,64 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 .day-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .day-toggle.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
 .recurring-schedule-info { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.recurring-day-chip { background: rgba(0,229,255,0.1); color: var(--accent2); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.recurring-day-chip { background: rgba(14,143,176,0.1); color: var(--accent2); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
 .gcal-banner { background: rgba(91,140,255,0.08); border: 1px solid rgba(91,140,255,0.2); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
 .gcal-banner-text { flex: 1; font-size: 13px; color: var(--fg2); line-height: 1.5; }
 .gcal-banner-text strong { color: var(--fg); display: block; margin-bottom: 2px; }
 
-@media (max-width: 750px) {
-  .stats-row { grid-template-columns: 1fr 1fr; }
-  .recap-grid, .detail-grid { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
   .table-head { display: none; }
-  .client-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px; }
+  .client-row { grid-template-columns: minmax(0,1fr) 90px 130px auto; }
+  .client-row > :nth-child(2) { display: none; }
+}
+@media (max-width: 750px) {
+  .topnav { flex-wrap: wrap; height: auto; gap: 0 12px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  .brand { height: 50px; }
+  .brand-sep, .db-status, .alert-pill.show { display: none; }
+  .tab-nav { order: 3; width: 100%; margin: 0; gap: 0; border-top: 1px solid var(--border); }
+  .tab-btn { flex: 1; border-radius: 0; padding: 12px 0; font-size: 14px; border-bottom: 2px solid transparent; }
+  .tab-btn:hover { background: none; }
+  .tab-btn.active { background: none; color: var(--accent); border-bottom-color: var(--accent); }
+  .page-wrap { padding: 16px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+  .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .stat-card { padding: 14px 16px; }
+  .stat-value { font-size: 24px; }
+  .recap-grid, .detail-grid { grid-template-columns: 1fr; }
+  .toolbar-title { width: 100%; margin-right: 0; }
   .search-input { width: 100%; }
-  .form-row, .form-row-3 { grid-template-columns: 1fr; }
+  .toolbar .btn-add { margin-left: auto; }
+  .client-row { grid-template-columns: 1fr auto; gap: 10px 12px; padding: 14px 16px; }
+  .client-row > :nth-child(1), .client-row > :nth-child(5) { grid-column: 1 / -1; }
+  .client-row > :nth-child(4) { justify-self: end; align-self: center; }
+  .row-actions .btn-sm { flex: 1; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .form-row-3 { grid-template-columns: 1fr 1fr; }
+  .form-row-3 > :nth-child(3) { grid-column: 1 / -1; }
   .info-grid { grid-template-columns: 1fr; }
-  .topnav { padding: 0 16px; }
-  .tab-nav { display: none; }
   .pkg-progress-row { flex-wrap: wrap; }
-  .cal-grid { grid-template-columns: repeat(7, 1fr); gap: 4px; }
-  .cal-day { min-height: 70px; padding: 6px 7px; }
-  .cal-chip { display: none; }
+  .pkg-progress-bar-wrap { flex-basis: 100%; }
+  .detail-actions { width: 100%; }
+  .detail-actions .btn-sm { flex: 1; }
+  .history-section-header, .session-entry, .session-group-head, .session-group-empty, .pkg-history-entry { padding-left: 16px; padding-right: 16px; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal { max-width: none; border-radius: 18px 18px 0 0; padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); max-height: 92vh; max-height: 92dvh; }
+  .modal-actions .btn-cancel, .modal-actions .btn-submit, .modal-actions .btn-danger { flex: 1; }
+  .toast { left: 16px; right: 16px; max-width: none; bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+/* Touch devices (phones and iPads): bigger tap targets, no iOS zoom on focus */
+@media (max-width: 750px), (pointer: coarse) {
+  .form-input, .form-select, .form-textarea, .search-input, .todo-add-input { font-size: 16px; min-height: 44px; }
+  .btn-sm { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  .btn-icon { width: 40px; height: 40px; font-size: 15px; }
+  .filter-btn { min-height: 40px; padding: 8px 14px; }
+  .btn-add, .btn-submit, .btn-cancel, .btn-danger { min-height: 44px; }
+  .week-nav-btn { width: 40px; height: 40px; }
+  .btn-logout { min-height: 36px; }
+  .day-toggle { min-height: 40px; padding: 8px 12px; }
+  .session-entry-delete, .session-entry-edit { min-width: 40px; min-height: 40px; font-size: 16px; }
+  .todo-delete { opacity: 1; min-width: 36px; min-height: 36px; }
+  .todo-check { width: 22px; height: 22px; }
+  .client-name-link { font-size: 14px; padding: 2px 0; }
 }
 </style>
 </head>
@@ -357,7 +402,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 <!-- AUTH SCREEN -->
 <div class="auth-screen" id="authScreen">
   <div class="auth-card">
-    <div class="auth-logo"><span style="color:#00e5ff">⚡</span> Electric Body</div>
+    <div class="auth-logo"><span style="color:var(--accent2)">⚡</span> Electric Body</div>
     <div class="auth-title">Admin Sign In</div>
     <div class="auth-sub">Sign in to manage clients and sessions.</div>
     <div class="auth-error" id="loginError"></div>
@@ -372,7 +417,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
 <div id="mainApp" style="display:none">
 
 <nav class="topnav">
-  <div class="brand"><span style="color:#00e5ff">⚡</span> Electric Body <span class="brand-sep">/ Admin</span></div>
+  <div class="brand"><span style="color:var(--accent2)">⚡</span> Electric Body <span class="brand-sep">/ Admin</span></div>
   <div class="tab-nav">
     <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview')">Overview</button>
     <button class="tab-btn" id="tab-clients" onclick="switchTab('clients')">Clients</button>
@@ -566,6 +611,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
       </div>
       <div class="form-group"><label class="form-label">Total Sessions</label>
         <select class="form-select" id="pkgSessions">
+          <option value="1">1 session</option>
           <option value="4">4 sessions</option>
           <option value="8" selected>8 sessions</option>
           <option value="12">12 sessions</option>
@@ -651,6 +697,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui,
     </div>
     <div class="form-group"><label class="form-label">Sessions</label>
       <select class="form-select" id="renewSessions">
+        <option value="1">1 session</option>
         <option value="4">4 sessions</option>
         <option value="8" selected>8 sessions</option>
         <option value="12">12 sessions</option>
@@ -816,14 +863,29 @@ async function dbDeleteClient(id) {
   }
   clients = clients.filter(x=>x.id!==id); persist();
 }
+// Retries without session_time if that column hasn't been added to the database yet.
+async function sbSessionWrite(fields, run) {
+  let res = await run(fields);
+  if (res.error && /session_time/.test(res.error.message||'')) { const {session_time, ...rest} = fields; res = await run(rest); }
+  return res;
+}
 async function dbAddSession(data) {
   if (_sb) {
     const ins = { client_id:data.client_id, date:data.date, session_time:data.session_time||null, trainer:data.trainer, notes:data.notes||null };
-    const {data:row,error} = await _sb.from('sessions').insert(ins).select().single();
+    const {data:row,error} = await sbSessionWrite(ins, f => _sb.from('sessions').insert(f).select().single());
     if (error) { showToast('Error logging session: '+error.message,'error'); throw error; }
     const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(row); return row;
   }
-  const s = {id:uid(),...data}; const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(s); persist(); return s;
+  const s = {id:uid(),created_at:new Date().toISOString(),...data}; const c = clients.find(x=>x.id===data.client_id); if(c) c.sessions.push(s); persist(); return s;
+}
+async function dbUpdateSession(sessionId, data) {
+  const upd = { date:data.date, session_time:data.session_time||null, trainer:data.trainer, notes:data.notes||null };
+  if (_sb) {
+    const {error} = await sbSessionWrite(upd, f => _sb.from('sessions').update(f).eq('id',sessionId));
+    if (error) { showToast('Error updating session: '+error.message,'error'); throw error; }
+  }
+  clients.forEach(c=>{ const s=c.sessions.find(x=>x.id===sessionId); if(s) Object.assign(s,upd); });
+  persist();
 }
 async function dbDeleteSession(sessionId) {
   if (_sb) {
@@ -842,15 +904,13 @@ async function dbAddPackage(clientId, data) {
     if (pkgErr) { showToast('Error saving package: '+pkgErr.message,'error'); throw pkgErr; }
     const {error:cErr} = await _sb.from('clients').update({pkg_type:data.pkg_type,total_sessions:data.total_sessions}).eq('id',clientId);
     if (cErr) { showToast('Error updating client package: '+cErr.message,'error'); throw cErr; }
-    // clear sessions in Supabase for fresh count
-    await _sb.from('sessions').delete().eq('client_id',clientId);
     c.packages.unshift(pkg);
-    c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions; c.sessions = [];
+    c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions;
     return pkg;
   }
-  const pkg = { id:uid(), date:data.date, pkg_type:data.pkg_type, total_sessions:data.total_sessions, notes:data.notes||null };
+  const pkg = { id:uid(), created_at:new Date().toISOString(), date:data.date, pkg_type:data.pkg_type, total_sessions:data.total_sessions, notes:data.notes||null };
   c.packages.unshift(pkg);
-  c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions; c.sessions = [];
+  c.pkg_type = data.pkg_type; c.total_sessions = data.total_sessions;
   persist(); return pkg;
 }
 
@@ -892,9 +952,14 @@ async function signOut() {
 }
 
 // ===== HELPERS =====
-function remaining(c) { return Math.max(0, c.total_sessions - c.sessions.length); }
-function status(c) { const r=remaining(c); if(r===0) return 'expired'; if(r<=2) return 'low'; return 'active'; }
-function pct(c) { return Math.min(100, Math.round((c.sessions.length/c.total_sessions)*100)); }
+// Session history is kept forever. Only sessions logged since the newest package was added count against it.
+function ts(x) { return x && x.created_at ? Date.parse(x.created_at) : 0; }
+function pkgsNewestFirst(c) { return (c.packages||[]).slice().sort((a,b)=>ts(b)-ts(a)||String(b.date).localeCompare(String(a.date))); }
+function currentSessions(c) { const p=pkgsNewestFirst(c)[0], t=ts(p); return t ? c.sessions.filter(s=>ts(s)>=t) : c.sessions; }
+function used(c) { return currentSessions(c).length; }
+function remaining(c) { return Math.max(0, c.total_sessions - used(c)); }
+function status(c) { const r=remaining(c); if(r===0) return 'expired'; if(r<=2&&c.total_sessions>2) return 'low'; return 'active'; }
+function pct(c) { return Math.min(100, Math.round((used(c)/c.total_sessions)*100)); }
 function fmt(d) { return new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
 function fmtFull(d) { return new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }
 function fmtTime(t) { if(!t) return '—'; const [h,m]=t.split(':').map(Number); const ap=h>=12?'PM':'AM'; const h12=(h%12)||12; return `${h12}:${m.toString().padStart(2,'0')} ${ap}`; }
@@ -940,7 +1005,7 @@ function renderDetail(id) {
   remEl.className = `pkg-big-num ${barClass}`;
   document.getElementById('detailProgressFill').style.width = p + '%';
   document.getElementById('detailProgressFill').className = `pkg-progress-fill ${barClass}`;
-  document.getElementById('detailSessionsUsed').textContent = `${c.sessions.length} of ${c.total_sessions} used`;
+  document.getElementById('detailSessionsUsed').textContent = `${used(c)} of ${c.total_sessions} used`;
   const chipHtml = st==='expired'
     ? '<span class="status-chip status-expired">Out of sessions</span>'
     : st==='low' ? '<span class="status-chip status-low">Running low</span>'
@@ -991,27 +1056,41 @@ function renderDetail(id) {
 }
 
 function renderDetailSessions(c) {
-  const sorted = c.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('detailSessionCount').textContent = `${c.sessions.length} sessions`;
+  document.getElementById('detailSessionCount').textContent = `${c.sessions.length} session${c.sessions.length===1?'':'s'}`;
   const el = document.getElementById('detailSessionList');
-  if (!sorted.length) {
+  if (!c.sessions.length) {
     el.innerHTML = '<div class="empty-sessions-inline">No sessions logged yet. Click "+ Log Session" to add the first one.</div>';
     return;
   }
-  el.innerHTML = sorted.map((s,i) => `
+  const pkgs = pkgsNewestFirst(c), rest = c.sessions.slice(), groups = [];
+  pkgs.forEach((p,i) => {
+    const t = ts(p), mine = [];
+    for (let k=rest.length-1;k>=0;k--) { const st=ts(rest[k]); if (st>=t) mine.push(rest.splice(k,1)[0]); }
+    groups.push({ head:`${p.total_sessions}-session package · purchased ${fmt(p.date)}`, current:i===0, total:p.total_sessions, list:mine });
+  });
+  if (rest.length) groups.push({ head: pkgs.length ? 'Earlier sessions' : null, list: rest });
+  el.innerHTML = groups.map(g => {
+    const sorted = g.list.sort((a,b)=>b.date.localeCompare(a.date)||ts(b)-ts(a));
+    const head = g.head ? `<div class="session-group-head"><span>${g.head}</span>${g.total?`<span style="font-weight:400">${sorted.length} of ${g.total} used</span>`:''}${g.current?'<span class="pkg-history-current">Current</span>':''}</div>` : '';
+    const body = sorted.length ? sorted.map((s,i) => `
     <div class="session-entry">
-      <div class="session-num">${c.sessions.length - i}</div>
+      <div class="session-num">${sorted.length - i}</div>
       <div class="session-entry-info">
-        <div class="session-entry-date">${fmtFull(s.date)}${s.session_time ? ' <span style="color:var(--fg2);font-weight:400;font-size:12px">· '+s.session_time.slice(0,5)+'</span>' : ''}</div>
+        <div class="session-entry-date">${fmtFull(s.date)}${s.session_time ? ' <span style="color:var(--fg2);font-weight:400;font-size:12px">· '+fmtTime(s.session_time)+'</span>' : ''}</div>
         <div class="session-entry-trainer">${s.trainer}</div>
         ${s.notes ? `<div class="session-entry-notes">${s.notes}</div>` : ''}
       </div>
-      <button class="session-entry-delete" title="Remove" onclick="deleteSessionFromDetail('${c.id}','${s.id}')">✕</button>
-    </div>`).join('');
+      <div class="session-entry-actions">
+        <button class="session-entry-edit" title="Edit session" aria-label="Edit session" onclick="openEditSession('${c.id}','${s.id}')">✎</button>
+        <button class="session-entry-delete" title="Remove session" aria-label="Remove session" onclick="deleteSessionFromDetail('${c.id}','${s.id}')">✕</button>
+      </div>
+    </div>`).join('') : `<div class="session-group-empty">${g.current?'No sessions logged on this package yet.':'No sessions on record for this package.'}</div>`;
+    return head + body;
+  }).join('');
 }
 
 function renderDetailPkgHistory(c) {
-  const pkgs = c.packages || [];
+  const pkgs = pkgsNewestFirst(c);
   const el = document.getElementById('detailPkgHistoryList');
   if (!pkgs.length) {
     el.innerHTML = '<div class="empty-sessions-inline">No package history yet. Current package is the first one.</div>';
@@ -1057,7 +1136,7 @@ async function confirmRenew() {
   renderDetail(_detailClientId);
   renderClients();
   renderStats();
-  showToast('New package saved. Session count reset.', 'success');
+  showToast('New package saved. Earlier sessions stay in the history.', 'success');
 }
 
 async function deleteSessionFromDetail(clientId, sessionId) {
@@ -1168,11 +1247,28 @@ function setFilter(f) {
 function changeWeek(dir){currentWeekOffset=Math.min(0,currentWeekOffset+dir);renderWeek();renderStats();}
 
 // ===== LOG SESSION =====
+let _editingSessionId = null;
+function localToday() { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function openEditSession(clientId, sessionId) {
+  const c=clients.find(x=>x.id===clientId), s=c&&c.sessions.find(x=>x.id===sessionId); if(!s) return;
+  loggingClientId=clientId; _editingSessionId=sessionId;
+  document.getElementById('logModalTitle').textContent=`Edit Session — ${c.first_name} ${c.last_name}`;
+  document.getElementById('sessionDate').value=s.date;
+  document.getElementById('sessionTime').value=s.session_time?s.session_time.slice(0,5):'';
+  const tr=document.getElementById('sessionTrainer');
+  if(s.trainer&&![...tr.options].some(o=>o.value===s.trainer)) tr.add(new Option(s.trainer,s.trainer));
+  tr.value=s.trainer||'';
+  document.getElementById('sessionNotes').value=s.notes||'';
+  document.getElementById('logSessionBtn').textContent='Save Changes';
+  document.getElementById('logSessionBtn').disabled=false;
+  document.getElementById('logModal').classList.add('open');
+}
 function openLogModal(id) {
-  loggingClientId=id;
+  loggingClientId=id; _editingSessionId=null;
   const c=clients.find(x=>x.id===id);
   document.getElementById('logModalTitle').textContent=`Log Session — ${c.first_name} ${c.last_name}`;
-  document.getElementById('sessionDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('sessionDate').value=localToday();
+  document.getElementById('sessionTime').value='';
   document.getElementById('sessionTrainer').value='';
   document.getElementById('sessionNotes').value='';
   document.getElementById('logSessionBtn').textContent='Log Session';
@@ -1185,6 +1281,11 @@ async function confirmLogSession() {
   const date=document.getElementById('sessionDate').value,time=document.getElementById('sessionTime').value,trainer=document.getElementById('sessionTrainer').value,notes=document.getElementById('sessionNotes').value.trim();
   if(!date||!trainer){document.getElementById('sessionTrainer').focus();return;}
   document.getElementById('logSessionBtn').disabled=true;document.getElementById('logSessionBtn').textContent='Saving…';
+  if(_editingSessionId){
+    try{ await dbUpdateSession(_editingSessionId,{date,session_time:time||null,trainer,notes}); }
+    catch(e){ document.getElementById('logSessionBtn').disabled=false;document.getElementById('logSessionBtn').textContent='Save Changes';return; }
+    _editingSessionId=null;closeModal('logModal');render();showToast('Session updated.','success');return;
+  }
   await dbAddSession({client_id:c.id,date,session_time:time||null,trainer,notes});
   closeModal('logModal');render();
   const r=remaining(c);
@@ -1271,7 +1372,7 @@ function confirmDelete(id, fromDetail=false) {
 // ===== MODAL UTILS =====
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function handleOverlayClick(e,id){if(e.target.id===id)closeModal(id);}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','logModal','renewModal','gcalModal','confirmModal'].forEach(closeModal);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['addModal','logModal','renewModal','confirmModal'].forEach(closeModal);});
 
 // ===== TABS =====
 function switchTab(tab){
@@ -1279,6 +1380,8 @@ function switchTab(tab){
     document.getElementById('tab-'+t).classList.toggle('active',t===tab);
     document.getElementById('panel-'+t).classList.toggle('active',t===tab);
   });
+  if(tab==='clients') closeDetail();
+  window.scrollTo(0,0);
 }
 
 // ===== CALENDAR =====

@@ -462,7 +462,7 @@
     .about-photo {
       border-radius: var(--radius);
       overflow: hidden;
-      height: 220px;
+      height: 340px;
       position: relative;
     }
 
@@ -470,6 +470,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 12%;
       display: block;
       transition: transform .4s ease;
     }
@@ -544,7 +545,7 @@
 
     .step-photo {
       width: 100%;
-      height: 180px;
+      height: 220px;
       background-size: cover;
       background-position: center;
       position: relative;
@@ -556,6 +557,29 @@
       inset: 0;
       background: linear-gradient(to bottom, transparent 40%, rgba(10,10,15,.9) 100%);
     }
+
+    .step-photo-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .step-photo-split > div { background-size: cover; background-position: center; }
+
+    /* ── TRANSFORMATIONS ── */
+    .transform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .transform-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 0;
+    }
+    .transform-card img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+    .transform-card figcaption { padding: 1rem 1.25rem; font-size: .9rem; color: var(--muted); }
+    .transform-card figcaption strong { display: block; color: var(--white); font-size: 1rem; margin-bottom: .2rem; }
+    .transform-note { text-align: center; font-size: .775rem; color: var(--muted); margin-top: 1.25rem; }
+    @media (max-width: 700px) { .transform-grid { grid-template-columns: 1fr; } }
 
     .step-body {
       padding: 1.5rem;
@@ -818,7 +842,7 @@
       text-align: center;
       position: relative;
       overflow: hidden;
-      background-image: url('https://d1x7azkinl8wjy.cloudfront.net/studio/6322/custom-11805.jpg');
+      background-image: url('Media/session-studio.jpg');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -1263,7 +1287,7 @@
       </div>
       <div class="photo-stat-col">
         <div class="about-photo">
-          <img src="https://d1x7azkinl8wjy.cloudfront.net/studio/6322/custom-11874.jpg" alt="EMS Training session at Electric Body" loading="lazy" />
+          <img src="Media/session-duo.jpg" alt="Two clients training in EMS suits at Electric Body" loading="lazy" />
         </div>
         <div class="grid-visual">
           <div class="stat-card">
@@ -1300,7 +1324,10 @@
     </div>
     <div class="steps-grid">
       <div class="step-card">
-        <div class="step-photo" style="background-image: url('https://d1x7azkinl8wjy.cloudfront.net/studio/6322/custom-11351.jpg')"></div>
+        <div class="step-photo step-photo-split">
+          <div style="background-image: url('Media/suit-base-layer.jpg')" role="img" aria-label="EMS base layer top and shorts"></div>
+          <div style="background-image: url('Media/suit-vest-straps.jpg')" role="img" aria-label="EMS vest with arm, leg and glute straps"></div>
+        </div>
         <div class="step-body">
           <div class="step-number">01</div>
           <div class="step-icon">👕</div>
@@ -1309,7 +1336,7 @@
         </div>
       </div>
       <div class="step-card">
-        <div class="step-photo" style="background-image: url('https://d1x7azkinl8wjy.cloudfront.net/studio/6322/custom-11353.jpg')"></div>
+        <div class="step-photo" style="background-image: url('Media/ems-console.jpg'); background-position: center 35%" role="img" aria-label="EMS control console in the studio"></div>
         <div class="step-body">
           <div class="step-number">02</div>
           <div class="step-icon">🎯</div>
@@ -1318,7 +1345,7 @@
         </div>
       </div>
       <div class="step-card">
-        <div class="step-photo" style="background-image: url('https://d1x7azkinl8wjy.cloudfront.net/studio/6322/custom-11354.jpg')"></div>
+        <div class="step-photo" style="background-image: url('Media/session-studio.jpg'); background-position: center 45%" role="img" aria-label="Clients training in EMS suits"></div>
         <div class="step-body">
           <div class="step-number">03</div>
           <div class="step-icon">⚡</div>
@@ -1443,6 +1470,28 @@
 </div>
 
 <div class="gradient-line"></div>
+
+<!-- ══════════════════ TRANSFORMATIONS ══════════════════ -->
+<section id="results">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-label">Transformations</div>
+      <h2>Real Clients. Real Change.</h2>
+      <p>Before-and-after photos shared by Electric Body clients.</p>
+    </div>
+    <div class="transform-grid">
+      <figure class="transform-card">
+        <img src="Media/transformation-2.jpg" alt="Client before and after photos, July 31st and August 22nd" loading="lazy" />
+        <figcaption><strong>July 31st → August 22nd</strong>One 20-minute EMS workout per week.</figcaption>
+      </figure>
+      <figure class="transform-card">
+        <img src="Media/transformation-1.jpg" alt="Client before and after photos" loading="lazy" />
+        <figcaption><strong>Before → After</strong>An Electric Body client's transformation.</figcaption>
+      </figure>
+    </div>
+    <p class="transform-note">Individual results vary.</p>
+  </div>
+</section>
 
 <!-- ══════════════════ TESTIMONIALS ══════════════════ -->
 <section class="testimonials-section">
